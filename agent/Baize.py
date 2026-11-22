@@ -348,8 +348,13 @@ def send_messages(messages, tools,*, sanitize: bool = True):
 
 # 基础工具（不含 todo，供子代理使用）
 BASE_TOOLS = [
-    {"type": "function", "function": {"name": "run_bash", "description": "使用该工具执行bash命令",
-     "parameters": {"type": "object", "properties": {"command": {"type": "string", "description": "bash命令"}}, "required": ["command"]}}},
+    {"type": "function", "function": {"name": "run_bash",
+     "description": (
+        "执行**短时** bash 命令（默认 120 秒超时，超时后杀整个进程树）。"
+        "⚠️ 常驻/长期服务（dev server、监听器、watch 模式、`npm run dev`、`flask run`、`uvicorn` 等）"
+        "**必须用 `background_run`**，否则会被超时杀死并可能留下孤儿进程占用端口。"
+    ),
+    "parameters": {"type": "object", "properties": {"command": {"type": "string", "description": "bash命令"}}, "required": ["command"]}}},
     {"type": "function", "function": {"name": "run_read", "description": "使用该工具读取文件",
      "parameters": {"type": "object", "properties": {"path": {"type": "string", "description": "文件路径"}, "limit": {"type": "integer", "description": "限制读取的行数"}}, "required": ["path", "limit"]}}},
     {"type": "function", "function": {"name": "run_write", "description": "使用该工具写入文件",
@@ -367,8 +372,13 @@ BASE_TOOLS = [
     {"type": "function", "function": {"name": "run_webfetch","description": "抓取指定 URL 的网页内容并提取纯文本。适用于获取网页信息、文档内容等。",
      "parameters": {"type": "object", "properties": {"url": {"type": "string","description": "要抓取的网页 URL(需包含协议，如 https://)"},"max_length": {"type": "integer","description": "返回文本的最大长度（字符数），默认 10000","default": 10000}},"required": ["url"]}}},
     # 新增后台任务工具
-    {"type": "function", "function": {"name": "background_run", "description": "在后台线程运行命令,立即返回task_id,用于长时间任务",
-     "parameters": {"type": "object", "properties": {"command": {"type": "string", "description": "bash命令"}}, "required": ["command"]}}},
+    {"type": "function", "function": {"name": "background_run",
+     "description": (
+        "在后台线程运行命令，立即返回 task_id。**常驻/长期服务（dev server、监听器、watch 模式）首选本工具**。"
+        "启动后用 `check_background(task_id)` 查看状态；探测端口请用独立的短命令（如 `curl --max-time 2`），"
+        "不要和启动命令塞进同一条 bash（白名单禁用 `|` `&&` `;`）。"
+    ),
+    "parameters": {"type": "object", "properties": {"command": {"type": "string", "description": "bash命令"}}, "required": ["command"]}}},
     {"type": "function", "function": {"name": "check_background", "description": "检查后台任务状态，省略 task_id 以列出全部",
      "parameters": {"type": "object", "properties": {"task_id": {"type": "string", "description": "任务ID(可选）"}}}, "required": []}},
 ]
@@ -377,6 +387,21 @@ BASE_TOOLS = [
 PARALLEL_SAFE_TOOLS = {
     "run_read", "run_glob", "run_grep", "web_search", "run_webfetch", "load_skills", "task_list", "check_background"
 }
+
+# 常驻服务特征（正则）-- bash执行时候的运行兜底让「选错工具」从「静默卡死」变成「明确报错 + 指路」，与run_bash函数联动
+_DAEMON_PATTERNS = (
+    r"\bnpm\s+run\s+dev\b",
+    r"\bnpm\s+start\b",
+    r"\byarn\s+dev\b",
+    r"\bpnpm\s+dev\b",
+    r"\bvite\b",
+    r"\bwebpack\s+serve\b",
+    r"\bflask\s+run\b",
+    r"\buvicorn\b",
+    r"\bgunicorn\b",
+    r"\bpython.*-m\s+http\.server\b",
+    r"\bnodemon\b",
+)
 
 # ==================== 长耗时工具提示 ====================
 # 这些工具在执行期间不会向 UI 输出任何新内容，
@@ -394,8 +419,14 @@ LONG_RUNNING_HINTS = {
     "web_search":  "✦ 正在四海八荒搜寻讯息，请稍候……",
     "run_webfetch":"✦ 正在远赴目标之地取经（抓取网页），请稍候……",
 }
-# 提示延迟阈值（秒）：只有等待超过该时长且无任何输出，才提示一次
-_LONG_RUNNING_HINT_DELAY = 180   # 3 分钟
+# 各工具的「无输出提示」阈值（秒）：
+#   必须 < 对应工具的超时时间，否则提示永远触发不了
+_LONG_RUNNING_HINT_DELAY = {
+    "agent":        60,    # 子代理，超时无上限，60s 够用
+    "run_bash":     60,    # < 120s 超时
+    "web_search":   15,    # < DDGS 典型 30s
+    "run_webfetch": 10,    # < 15s 超时
+}
 
 
 def _start_long_running_watchdog(tool_name: str, output_callback=None):
@@ -408,7 +439,7 @@ def _start_long_running_watchdog(tool_name: str, output_callback=None):
     """
     if tool_name not in LONG_RUNNING_TOOLS:
         return None
-
+    delay = _LONG_RUNNING_HINT_DELAY.get(tool_name, 60)  # 未知工具兜底 60s
     done_event = threading.Event()
     start_time = time.time()
 
@@ -831,7 +862,10 @@ def build_system_prompt() -> str:
 2. 使用 `load_skills` 工具按需加载预定义的技能知识（如特定领域的最佳实践、操作指南等），以提升任务执行的质量和效率。
 3. 使用 **任务管理工具**（`task_create`, `task_update`, `task_list`, `task_get`）进行全局规划、里程碑跟踪和依赖管理。
 4. 使用 **`todo` 工具** 进行当前工作流中细粒度步骤的跟踪，以确保按顺序逐一执行。`todo` 适合列出当前阶段的具体操作步骤，并标记状态。
-5. 使用 **后台任务工具**（`background_run` 和 `check_background`）执行长时间运行的命令，避免阻塞主流程。
+5. **常驻/长期服务（dev server、监听器、watch 模式、`npm run dev`、`uvicorn`、`flask run` 等）必须使用 `background_run` 启动**，禁止用 `run_bash`——后者会在 120 秒后强制杀死并留下孤儿进程。
+   - 启动后立即 `check_background(task_id)` 确认状态
+   - 探测端口请用独立短命令：`curl --max-time 2 http://127.0.0.1:5173`
+   - 不要写 `npm run dev & sleep 3 && curl ...`（白名单禁用 `&` `&&` `|`）
 6. 使用 `run_glob` 搜索文件模式，使用 `run_grep` 在文件中进行文本搜索。
 7. 使用 `web_search` 工具查找实时信息，当你需要最新数据或外部知识时优先使用。
 
@@ -1575,11 +1609,65 @@ def is_path_allowed(path: str) -> bool:
             return False
     return False
 
+def _kill_process_tree(proc: subprocess.Popen) -> None:
+    """
+    杀进程及其全部子进程（跨平台）。
+    - POSIX：先 SIGTERM 整个进程组，3 秒后 SIGKILL
+    - Windows：taskkill /F /T /PID（递归杀子进程）
+    """
+    if os.name == 'posix':
+        try:
+            pgid = os.getpgid(proc.pid)
+        except ProcessLookupError:
+            return  # 进程已退出
+        try:
+            os.killpg(pgid, signal.SIGTERM)
+            try:
+                proc.wait(timeout=3)
+                return
+            except subprocess.TimeoutExpired:
+                pass
+            os.killpg(pgid, signal.SIGKILL)
+        except ProcessLookupError:
+            pass
+        except Exception:
+            pass
+    else:
+        # Windows：taskkill /T 递归杀进程树
+        try:
+            subprocess.run(
+                ['taskkill', '/F', '/T', '/PID', str(proc.pid)],
+                capture_output=True,
+                encoding='utf-8',
+                errors='replace',
+                timeout=10,
+            )
+        except Exception:
+            try:
+                proc.kill()
+            except Exception:
+                pass
+        finally:
+            try:
+                proc.wait(timeout=5)
+            except Exception:
+                pass
+
 # 命令安全执行函数（供同步和后台统一使用）
 def execute_command_safe(command: str, timeout: int = 120) -> str:
     """
-    安全执行 bash 命令(shell=False 模式)
-    脚本引擎动态代码执行拦截（防 python -c 'os.system(...)' 等绕过）
+    安全执行 bash 命令（shell=False 模式）。
+
+    安全机制：
+      - 命令白名单
+      - 危险 shell 元字符拦截
+      - 路径参数逃逸检测
+      - 脚本引擎动态代码执行拦截（防 python -c 'os.system(...)' 等绕过）
+
+    进程管理：
+      - POSIX：start_new_session=True，超时后 killpg 杀整个进程组
+      - Windows：CREATE_NEW_PROCESS_GROUP，超时后 taskkill /T 杀进程树
+      - 避免 "npm 被杀但 vite 变孤儿继续占端口" 的问题
     """
     # 1. 解析命令为列表
     try:
@@ -1588,17 +1676,20 @@ def execute_command_safe(command: str, timeout: int = 120) -> str:
         return "Error: Invalid command syntax"
     if not parts:
         return "Error: Empty command"
+
     # 2. 提取真实命令名（处理路径如 /usr/bin/ls）
     cmd_path = parts[0]
     cmd_name = os.path.basename(cmd_path)
+
     # 3. 白名单检查（严格匹配命令名）
     if cmd_name not in ALLOWED_COMMANDS:
         return f"Error: Command '{cmd_name}' is not allowed. Allowed: {', '.join(sorted(ALLOWED_COMMANDS))}"
-    # 4. 强制危险字符拦截（即便在参数中，也拦截管道、重定向、子shell）
-    # 注意：由于使用 shell=False，管道 | 和重定向 > 会失效，但我们仍需拦截避免混淆
+
+    # 4. 危险字符拦截（即便在参数中，也拦截管道、重定向、子shell）
     dangerous_chars = re.search(r'[;&`$()|<>]', command)
     if dangerous_chars:
         return f"Error: Forbidden shell metacharacters found: {dangerous_chars.group()}"
+
     # 5. 路径参数安全检查（遍历所有参数，解析绝对路径）
     safe_args = []
     for arg in parts[1:]:
@@ -1609,7 +1700,6 @@ def execute_command_safe(command: str, timeout: int = 120) -> str:
         # 处理 --file=path 格式
         if arg.startswith('--') and '=' in arg:
             key, val = arg.split('=', 1)
-            # 只检查值部分是否为路径
             if '/' in val or val in ('.', '..'):
                 abs_path = os.path.realpath(os.path.join(str(CURRENT_WORKDIR), val))
                 if not _is_path_safe(abs_path):
@@ -1618,7 +1708,7 @@ def execute_command_safe(command: str, timeout: int = 120) -> str:
             else:
                 safe_args.append(arg)
             continue
-         # 普通路径参数
+        # 普通路径参数
         if '/' in arg or arg in ('.', '..'):
             if not arg.startswith('/'):
                 abs_path = os.path.realpath(os.path.join(str(CURRENT_WORKDIR), arg))
@@ -1629,38 +1719,60 @@ def execute_command_safe(command: str, timeout: int = 120) -> str:
             safe_args.append(arg)
         else:
             safe_args.append(arg)
-    # ========== 脚本引擎动态代码执行拦截 ==========
-    # 针对常见的脚本引擎，检测 -c/-e 参数中是否包含危险的动态执行函数
+
+    # 6. 脚本引擎动态代码执行拦截
     SCRIPT_ENGINES = {'python', 'python3', 'bash', 'sh', 'node', 'ruby'}
     if cmd_name in SCRIPT_ENGINES:
         args_str = ' '.join(safe_args)
-        # 检测是否使用了 -c 或 -e 参数（通常用于执行代码字符串）
         if re.search(r' -c\s+["\']', args_str) or re.search(r' -e\s+["\']', args_str):
-            # 检测危险函数调用（os.system, subprocess, exec, eval, __import__）
             if re.search(r'(os\.system|subprocess\.|exec\(|eval\(|__import__)', args_str, re.IGNORECASE):
                 return "Error: Dynamic code execution in script engine detected and blocked."
-    # 6. 执行（使用列表模式，彻底关闭 shell）
+
+    # ========== 7. 执行：Popen + 进程组隔离 ==========
+    popen_kwargs = {
+        'cwd': str(CURRENT_WORKDIR),
+        'stdout': subprocess.PIPE,
+        'stderr': subprocess.PIPE,
+        'text': True,
+        'encoding': 'utf-8',
+        'errors': 'replace',
+        'shell': False,
+        'env': os.environ.copy(),
+    }
+    if os.name == 'posix':
+        popen_kwargs['start_new_session'] = True          # 独立进程组
+    else:
+        popen_kwargs['creationflags'] = subprocess.CREATE_NEW_PROCESS_GROUP
+
     try:
-        r = subprocess.run(
-            [cmd_path] + safe_args,  # 这里必须是列表！
-            cwd=str(CURRENT_WORKDIR),
-            capture_output=True,
-            text=True,
-            encoding='utf-8',          # 新增
-            errors='replace',          # 新增，无法解码的字节替换为 �
-            timeout=timeout,
-            env=os.environ.copy(),   # 继承环境变量，但可考虑剥离敏感变量
-            shell=False              # 核心修复点
-        )
-        out = (r.stdout + r.stderr).strip()
-        return out[:50000] if out else "(no output)"
-    except subprocess.TimeoutExpired:
-        return f"Error: Timeout ({timeout}s)"
+        proc = subprocess.Popen([cmd_path] + safe_args, **popen_kwargs)
     except Exception as e:
         return f"Error: {e}"
 
-# 原 run_bash 改为调用通用函数
+    try:
+        stdout, stderr = proc.communicate(timeout=timeout)
+        out = (stdout + stderr).strip()
+        return out[:50000] if out else "(no output)"
+    except subprocess.TimeoutExpired:
+        _kill_process_tree(proc)
+        # 收尾：清空管道、防僵尸（超时后可能仍有残留输出）
+        try:
+            proc.communicate(timeout=5)
+        except Exception:
+            pass
+        return f"Error: Timeout ({timeout}s), process tree killed."
+    except Exception as e:
+        _kill_process_tree(proc)
+        return f"Error: {e}"
+
+# 原 run_bash 改为调用通用函数，新增运营兜底的_DAEMON_PATTERNS，让「选错工具」从「静默卡死」变成「明确报错 + 指路」，即使 LLM 误选也能立刻自我纠正
 def run_bash(command: str) -> str:
+    for pat in _DAEMON_PATTERNS:
+        if re.search(pat, command, re.IGNORECASE):
+            return (
+                f"Error: 检测到常驻服务命令 `{command[:60]}`。"
+                f"请改用 `background_run` 工具启动，否则会被 120 秒超时杀死并留下孤儿进程。"
+            )
     result = execute_command_safe(command, timeout=120)
     framed_print("Tool (RUN_BASH)", command, "success")
     return result
@@ -3249,7 +3361,7 @@ def main():
     # ══════════════════════════════════════════════════════════════
     global ACTIVE_SKILL,SESSION_HISTORY
     # ---------- 新增启动标语 ----------
-    print(f"\033[90m◈ 白泽 · 灵械核心 v3.0.1  |  链接《山海经》数据流 ...\033[0m")
+    print(f"\033[90m◈ 白泽 · 灵械核心 v3.0.2  |  链接《山海经》数据流 ...\033[0m")
     print(f"\033[90m◈ 工作目录: {CURRENT_WORKDIR}\033[0m\n")
     # ===== 关闭 utils 中的详细打印 =====
     utils.PRINT_DETAILS = False
@@ -3377,7 +3489,7 @@ def main():
         "",
         f"{GOLD}{BOLD}◈ 天机录{RESET}",
         f"{GRAY}  增加SPSS与SQL的MCP配置{RESET}",
-        f"{GRAY}  提供隐私脱敏模式，方便用户使用{RESET}",
+        f"{GRAY}  修复部分loop阻塞问题{RESET}",
         f"{GRAY}  修复'gkb'问题{RESET}"
     ]
     for line in welcome_lines:
