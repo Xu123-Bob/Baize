@@ -61,7 +61,19 @@ import logging
 from typing import Optional
 
 
-
+# ==================== Windows 终端编码兜底 ====================
+# 作用：把 sys.stdout / sys.stderr 强制为 UTF-8，避免在 GBK 控制台下
+#       print("→"/"✦"/"•") 这类 UTF-8 才有的字符时抛 UnicodeEncodeError。
+# 边界：此兜底仅影响 print / sys.stdout.write 路径；
+#       文件读取（read_text / open）与子进程输出（Popen/run）的编码
+#       必须各自显式指定 encoding='utf-8'，不受此处影响。
+import sys as _sys
+if hasattr(_sys.stdout, "reconfigure"):
+    try:
+        _sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+        _sys.stderr.reconfigure(encoding="utf-8", errors="replace")
+    except Exception:
+        pass
 #获取脚本运行时的当前工作目录
 CURRENT_WORKDIR = Path.cwd()
 workdir_lock = threading.Lock()
@@ -967,7 +979,7 @@ class TaskManager:
         framed_print(f"Tool (TASK_LIST)", "", "success")
         tasks = []
         for f in sorted(self.dir.glob("task_*.json")):
-            tasks.append(json.loads(f.read_text()))
+            tasks.append(json.loads(f.read_text(encoding='utf-8')))
         if not tasks:
             return "No tasks."
         lines = []
@@ -1341,7 +1353,7 @@ def _is_path_safe(abs_path: str) -> bool:
 
 def run_read(path: str, limit: int = None) -> str:
     try:
-        text = safe_path(path).read_text(encoding='utf-8')
+        text = safe_path(path).read_text(encoding='utf-8', errors='replace')
         lines = text.splitlines()
         if limit and limit < len(lines):
             lines = lines[:limit] + [f"... ({len(lines) - limit} more lines)"]
@@ -1401,39 +1413,105 @@ def _confirm_with_diff(file_path: str, old_content: str, new_content: str) -> bo
             print("请输入 y(确认), n(拒绝), e(编辑)")
 
 def run_write(path: str, content: str) -> str:
+    """
+    整文件写入。语义：新内容覆盖旧内容。
+
+    - 若旧文件存在且能 UTF-8 解码 → 显示 diff 后覆盖
+    - 若旧文件存在但非 UTF-8（如 GBK）→ 跳过 diff，直接覆盖
+      （用户目的通常是"把旧编码文件转成 UTF-8"，不应因旧文件编码而失败）
+    - 写入使用 mkstemp + os.replace 原子替换，避免写一半崩溃
+    """
     try:
         fp = safe_path(path)
         fp.parent.mkdir(parents=True, exist_ok=True)
-        old_content = ""
+
+        # ---------- 1. 可选：读旧文件做 diff ----------
         if fp.exists():
-            old_content = fp.read_text(encoding='utf-8')
-            # 调用确认函数
-            if not _confirm_with_diff(path, old_content, content):
-                return "Write operation cancelled by user."
-        
-        fp.write_text(content, encoding='utf-8')
+            try:
+                old_content = fp.read_text(encoding='utf-8')
+            except UnicodeDecodeError:
+                old_content = None
+                print(f"[warn] {path} 非 UTF-8 编码，跳过 diff 直接覆盖")
+            except OSError as e:
+                return f"Error reading '{path}': {e}"
+
+            if old_content is not None:
+                if not _confirm_with_diff(path, old_content, content):
+                    return "Write operation cancelled by user."
+            else:
+                # 旧文件读不出来 → 给一个"整文件替换"提示
+                print(f"\n即将覆盖非 UTF-8 文件: {path}（{fp.stat().st_size} 字节 → {len(content)} 字节）")
+                resp = input("确认覆盖? (y/n): ").strip().lower()
+                if resp != 'y':
+                    return "Write operation cancelled by user."
+
+        # ---------- 2. 原子写 ----------
+        out_bytes = content.encode('utf-8')
+        fd, tmp_path_str = tempfile.mkstemp(
+            dir=str(fp.parent), prefix=f".{fp.name}.", suffix=".tmp",
+        )
+        try:
+            with open(fd, 'wb') as tmp_f:
+                tmp_f.write(out_bytes)
+                tmp_f.flush()
+                try:
+                    os.fsync(tmp_f.fileno())
+                except OSError:
+                    pass
+            os.replace(tmp_path_str, str(fp))
+        except Exception:
+            try:
+                os.unlink(tmp_path_str)
+            except OSError:
+                pass
+            raise
+
         framed_print(f"Tool (RUN_WRITE):{path}", content, "success")
         return f"Wrote {len(content)} bytes to {path}"
     except Exception as e:
-        framed_print("Writefile error", f'{e}\nRetrying...', "warning")
+        framed_print("Writefile error", f'{e}', "warning")
         return f"Error: {e}"
 
 def run_edit(path: str, old_text: str, new_text: str) -> str:
     """
     编辑文件：用 new_text 替换 old_text（仅当 old_text 在文件中唯一出现时）。
     修改前会通过 Diff 提示用户确认。
+
+    IO 策略（与 run_read / run_grep 不同，必须更严格）：
+      - 强制 UTF-8 严格解码，遇非 UTF-8 文件明确报错，绝不静默替换
+        （errors='replace' 产生的 � 会被写回文件，破坏原内容）
+      - 保留原始 BOM（Windows 记事本 / VS 常见 EF BB BF 前缀）
+      - 保留原始换行符（\r\n / \n / \r）—— 用 bytes 级读写，绕过 universal newlines
+      - 原子写（mkstemp + os.replace），防止写一半崩溃留下残片
     """
     try:
         fp = safe_path(path)
         if not fp.exists():
             return f"Error: File '{path}' does not exist."
-        old_content = fp.read_text(encoding='utf-8')
-        # 1. 检查 old_text 出现次数（唯一性）
+
+        # ---------- 1. 读：严格 UTF-8 + 检测 BOM ----------
+        try:
+            raw = fp.read_bytes()
+        except OSError as e:
+            return f"Error reading '{path}': {e}"
+
+        has_bom = raw.startswith(b'\xef\xbb\xbf')
+        if has_bom:
+            raw = raw[3:]                       # 剥掉 BOM 再解码
+        try:
+            old_content = raw.decode('utf-8')   # 严格解码，不用 errors
+        except UnicodeDecodeError as e:
+            return (
+                f"Error: 文件 '{path}' 不是合法的 UTF-8 编码 "
+                f"(字节偏移 {e.start})。run_edit 仅支持 UTF-8 文件；"
+                f"若需编辑其它编码的文件，请先用 run_write 整文件重写为 UTF-8。"
+            )
+
+        # ---------- 2. 唯一性检查（逻辑不变）----------
         count = old_content.count(old_text)
         if count == 0:
             return f"Error: Text not found in {path}"
         if count > 1:
-            # 提供帮助信息，列出前5个匹配行号
             lines = old_content.splitlines()
             positions = []
             for i, line in enumerate(lines, 1):
@@ -1444,14 +1522,39 @@ def run_edit(path: str, old_text: str, new_text: str) -> str:
             return (f"Error: Found {count} occurrences of the text in {path}. "
                     f"It must appear exactly once. Occurrences found at lines: {', '.join(positions)}. "
                     f"Please provide more context (larger old_text block) to make it unique.")
-        # 2. 唯一匹配 → 生成新内容
+
+        # ---------- 3. 生成新内容 ----------
         new_content = old_content.replace(old_text, new_text, 1)
-        # 3. 调用 Diff 确认（如果内容没变，_confirm_with_diff 直接返回 True）
+
+        # ---------- 4. Diff 确认（逻辑不变）----------
         if not _confirm_with_diff(path, old_content, new_content):
             return "Edit cancelled by user."
-        # 4. 写入文件
-        fp.write_text(new_content, encoding='utf-8')
-        framed_print(f"Tool (RUN_EDIT):{path}", f"Replaced 1 occurrence", "success")
+
+        # ---------- 5. 写：保留 BOM + 原子写 ----------
+        out_bytes = new_content.encode('utf-8')
+        if has_bom:
+            out_bytes = b'\xef\xbb\xbf' + out_bytes    # 原文件有 BOM 就补回
+
+        fd, tmp_path_str = tempfile.mkstemp(
+            dir=str(fp.parent), prefix=f".{fp.name}.", suffix=".tmp",
+        )
+        try:
+            with open(fd, 'wb') as tmp_f:
+                tmp_f.write(out_bytes)
+                tmp_f.flush()
+                try:
+                    os.fsync(tmp_f.fileno())
+                except OSError:
+                    pass                            # 部分 FS 不支持 fsync，忽略
+            os.replace(tmp_path_str, str(fp))       # 同目录替换是原子的
+        except Exception:
+            try:
+                os.unlink(tmp_path_str)
+            except OSError:
+                pass
+            raise
+
+        framed_print(f"Tool (RUN_EDIT):{path}", "Replaced 1 occurrence", "success")
         return f"Edited {path} (1 occurrence replaced)"
     except Exception as e:
         framed_print("Editfile error", f'{e}', "warning")
@@ -1688,8 +1791,11 @@ def run_webfetch(url: str, max_length: int = 10000) -> str:
         })
         response.raise_for_status()
         # 尝试按 charset 解码，或使用 apparent_encoding
-        if response.encoding is None:
-            response.encoding = 'utf-8'
+        response.encoding = (
+            response.encoding
+            or response.apparent_encoding
+            or 'utf-8'
+        )
         html = response.text
     except requests.exceptions.RequestException as e:
         return f"Error fetching URL: {e}"
@@ -2016,7 +2122,7 @@ def hook_audit_log(tool_call, result):
             safe_result = _truncate_at_placeholder(
                 PRIVACY.redact_for_persist(result), 300
             )
-        except Exception:
+        except Exception as e:
             # 脱敏失败 → 拒绝写出明文
             safe_args = f"[REDACT FAILED: {type(e).__name__}]"
             safe_result = "[REDACT FAILED]"
@@ -2060,14 +2166,32 @@ def hook_auto_format(tool_call, result):
     elif ext == 'py':
         if shutil.which('black'):
             try:
-                subprocess.run(['black', str(resolved)], check=False, capture_output=True)
+                subprocess.run(
+                    ['black', str(resolved)],
+                    cwd=str(CURRENT_WORKDIR),
+                    check=False,
+                    capture_output=True,
+                    text=True,
+                    encoding='utf-8',      # ★ 新增
+                    errors='replace',      # ★ 新增
+                    timeout=120,           # ★ 顺手加超时，防 black 卡死
+                )
                 print(f"[Format] Black formatted {file_path}")
             except Exception:
                 pass
     elif ext == 'go':
         if shutil.which('gofmt'):
             try:
-                subprocess.run(['gofmt', '-w', str(resolved)], check=False, capture_output=True)
+                subprocess.run(
+                    ['gofmt', '-w', str(resolved)],
+                    cwd=str(CURRENT_WORKDIR),
+                    check=False,
+                    capture_output=True,
+                    text=True,
+                    encoding='utf-8',      # ★ 新增
+                    errors='replace',      # ★ 新增
+                    timeout=120,           # ★ 顺手加超时
+                )
                 print(f"[Format] gofmt formatted {file_path}")
             except Exception:
                 pass
@@ -2208,7 +2332,7 @@ def save_session(workdir: Path = None, commit_to_git: bool = False):
     # 1) 实时写入 JSON（保证崩溃恢复）
     try:
         with open(session_file, 'w', encoding='utf-8') as f:
-            json.dump(non_system, f, ensure_ascii=False, indent=2)
+            json.dump(to_disk, f, ensure_ascii=False, indent=2)
     except Exception as e:
         print(f"[系统] 保存会话失败: {e}")
         return
@@ -2235,7 +2359,10 @@ def save_session(workdir: Path = None, commit_to_git: bool = False):
                 ["git", "commit", "-m", f"chore(baize): update session ({timestamp})"],
                 cwd=str(workdir),
                 check=True,
-                capture_output=True
+                capture_output=True,
+                text=True,                  # ★ 新增
+                encoding='utf-8',           # ★ 新增
+                errors='replace',           # ★ 新增
             )
             _GIT_COMMITTED_FLAG = True
             print(f"[系统] 会话已提交到 Git ({workdir})")
@@ -2263,7 +2390,7 @@ def load_session(workdir: Path) -> list:
             if PRIVACY.is_enabled():
                 for m in data:
                     if isinstance(m, dict) and isinstance(m.get("content"), str):
-                        m["content"] = PRIVACY._neutralize_placeholders(m["content"])
+                        m["content"] = PRIVACY.neutralize(m["content"])
             return data
         except Exception as e:
             print(f"[系统] 加载会话失败: {e}")
@@ -2544,7 +2671,11 @@ def _are_tasks_completed() -> bool:
     if not task_files:
         return True
     for f in task_files:
-        task = json.loads(f.read_text())
+        try:
+            task = json.loads(f.read_text(encoding='utf-8'))
+        except Exception as e:
+            print(f"[warn] 读取任务 {f} 失败: {e}")
+            return False   # 读不了就当作未完成，保守
         if task.get('status') != 'completed':
             return False
     return True
@@ -3118,7 +3249,7 @@ def main():
     # ══════════════════════════════════════════════════════════════
     global ACTIVE_SKILL,SESSION_HISTORY
     # ---------- 新增启动标语 ----------
-    print(f"\033[90m◈ 白泽 · 灵械核心 v2.7.1  |  链接《山海经》数据流 ...\033[0m")
+    print(f"\033[90m◈ 白泽 · 灵械核心 v3.0.1  |  链接《山海经》数据流 ...\033[0m")
     print(f"\033[90m◈ 工作目录: {CURRENT_WORKDIR}\033[0m\n")
     # ===== 关闭 utils 中的详细打印 =====
     utils.PRINT_DETAILS = False
@@ -3223,11 +3354,11 @@ def main():
                     print(" " * max(0, (term_width - w) // 2) + line)
 
     # --- 副标题 & 自我介绍 ---
-    subtitle = f"{GOLD}{BOLD}◈ 白泽 -- Coding Agent{RESET}"
+    subtitle = f"{GOLD}{BOLD}◈ Baize -- Coding Agent{RESET}"
     w = _display_width(subtitle)
     print(" " * max(0, (term_width - w) // 2) + subtitle)
 
-    self_intro = f"{GRAY}通晓万物，陪你安全编程。{RESET}"
+    self_intro = f"{GRAY}知无不言，守口如瓶。{RESET}"
     w = _display_width(self_intro)
     print(" " * max(0, (term_width - w) // 2) + self_intro)
 
@@ -3247,7 +3378,7 @@ def main():
         f"{GOLD}{BOLD}◈ 天机录{RESET}",
         f"{GRAY}  增加SPSS与SQL的MCP配置{RESET}",
         f"{GRAY}  提供隐私脱敏模式，方便用户使用{RESET}",
-        f"{GRAY}  优化后端配置{RESET}"
+        f"{GRAY}  修复'gkb'问题{RESET}"
     ]
     for line in welcome_lines:
         if line == "":
