@@ -404,29 +404,33 @@ _DAEMON_PATTERNS = (
 )
 
 # ==================== 长耗时工具提示 ====================
-# 这些工具在执行期间不会向 UI 输出任何新内容，
-# 用户容易误以为程序卡死。提前告知可显著改善交互体验。
 LONG_RUNNING_TOOLS = {
-    "agent",         # 子代理任务，可能要跑数分钟甚至更久
-    "run_bash",      # 编译/测试/大文件处理等命令可能耗时较久
-    "web_search",    # 网络搜索受限于第三方响应速度
-    "run_webfetch",  # 网页抓取受限于目标站点
+    "agent",
+    "run_bash",
+    "web_search",
+    "run_webfetch",
 }
-# 各工具的提示语（贴合白泽角色设定，文言风）
+
 LONG_RUNNING_HINTS = {
-    "agent":       "✦ 子代理已奉命远行，跋涉归来尚需时日，请道友耐心等候……",
-    "run_bash":    "✦ 正在施展 bash 灵咒，若命令繁复，恐需稍候片刻……",
-    "web_search":  "✦ 正在四海八荒搜寻讯息，请稍候……",
-    "run_webfetch":"✦ 正在远赴目标之地取经（抓取网页），请稍候……",
+    "agent":        "✦ 子代理已奉命远行，跋涉归来尚需时日，请道友耐心等候……",
+    "run_bash":     "✦ 正在施展 bash 灵咒，若命令繁复，恐需稍候片刻……",
+    "web_search":   "✦ 正在四海八荒搜寻讯息，请稍候……",
+    "run_webfetch": "✦ 正在远赴目标之地取经（抓取网页），请稍候……",
 }
-# 各工具的「无输出提示」阈值（秒）：
-#   必须 < 对应工具的超时时间，否则提示永远触发不了
+
+# 各工具的「无输出提示」阈值（秒）
+# ⚠️ 必须 < 对应工具的超时时间，否则提示永远触发不了：
+#      run_bash     超时 120s → 提示 60s
+#      run_webfetch 超时  15s → 提示 10s
+#      web_search   典型  30s → 提示 15s
+#      agent        无硬超时 → 提示 60s
 _LONG_RUNNING_HINT_DELAY = {
-    "agent":        60,    # 子代理，超时无上限，60s 够用
-    "run_bash":     60,    # < 120s 超时
-    "web_search":   15,    # < DDGS 典型 30s
-    "run_webfetch": 10,    # < 15s 超时
+    "agent":        60,
+    "run_bash":     60,
+    "web_search":   15,
+    "run_webfetch": 10,
 }
+_LONG_RUNNING_HINT_DELAY_DEFAULT = 60   # 未知工具的兜底阈值
 
 
 def _start_long_running_watchdog(tool_name: str, output_callback=None):
@@ -439,7 +443,12 @@ def _start_long_running_watchdog(tool_name: str, output_callback=None):
     """
     if tool_name not in LONG_RUNNING_TOOLS:
         return None
-    delay = _LONG_RUNNING_HINT_DELAY.get(tool_name, 60)  # 未知工具兜底 60s
+
+    # ★ 关键修复：从 dict 取当前工具的阈值，而不是直接比较 dict
+    delay = _LONG_RUNNING_HINT_DELAY.get(
+        tool_name, _LONG_RUNNING_HINT_DELAY_DEFAULT
+    )
+
     done_event = threading.Event()
     start_time = time.time()
 
@@ -448,16 +457,16 @@ def _start_long_running_watchdog(tool_name: str, output_callback=None):
             # 分片等待，便于及时响应停止信号
             if done_event.wait(5):
                 return  # 工具已完成，无需提示
-            if time.time() - start_time < _LONG_RUNNING_HINT_DELAY:
+            if time.time() - start_time < delay:
                 continue
             # 超过阈值仍未完成 → 提示一次，然后退出
             msg = LONG_RUNNING_HINTS.get(
                 tool_name,
-                f"✦ 灵术『{tool_name}』正在施展中，请耐心等待……"
+                f"✦ 灵术『{tool_name}』正在施展中，请耐心等待……",
             )
             if output_callback:
                 try:
-                    output_callback('system', {'content': msg})
+                    output_callback("system", {"content": msg})
                 except Exception:
                     print(msg)
             else:
