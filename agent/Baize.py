@@ -582,13 +582,97 @@ MATERTOOLS = BASE_TOOLS + [AGENT_TOOL] + TASK_TOOLS + [TODO_TOOL] + [ASK_USER_TO
 
 # 允许执行的命令白名单（根据您的工作需要可增删）
 ALLOWED_COMMANDS = {
+    # ---- 基础文件操作 ----
     "ls", "cat", "grep", "find", "head", "tail", "wc", "sort", "uniq",
     "echo", "printf", "test", "true", "false",
-    "python3", "python", "pip", "pip3",
-    "git", "diff", "patch",
     "mkdir", "touch", "cp", "mv", "rm",
-    "chmod", "chown"
+    "chmod", "chown",
+    # ---- Python 生态 ----
+    "python3", "python", "pip", "pip3",
+    # ---- 版本控制 / 文本处理 ----
+    "git", "diff", "patch",
+    # ---- Node 生态（方案 A：加 node + npm）----
+    "node",     # 执行 JS 脚本，风险与 python 相当
+    "npm",      # 包管理 + 运行 script；注意 `npm install` 的 postinstall 会执行第三方代码
+    # "npx",    # 暂不加：会从公网下载并立即执行任意包，风险高于收益
+    # "pnpm",   # 按需添加：风险与 npm 相当，`pnpm dlx` 等价于 npx
 }
+
+# ==================== 脚本引擎动态执行防护 ====================
+# 当命令属于下列脚本引擎时，若通过 -c / -e / --eval / -p 执行内联代码，
+# 则检查代码字符串中是否包含危险 API。命中则拒绝执行。
+#
+# ⚠️ 已知局限：
+#   1. 这是"提高门槛"，不是"安全隔离"——`eval(Buffer.from('...','base64'))`
+#      这类混淆写法仍然可以绕过。真要隔离请用 Docker / firejail。
+#   2. 仅检查内联代码（`-c "..."`）；`python evil.py` / `node evil.js`
+#      这种"执行文件"的形式不在此处检查（文件内容由 run_read/run_edit 管）。
+SCRIPT_ENGINES = {'python', 'python3', 'bash', 'sh', 'node', 'ruby'}
+
+# 各引擎的「执行内联代码」flag
+# 注意：shlex.split 已经剥掉引号，这里直接和 flag 本身比较即可
+_EVAL_FLAGS = {
+    'python':  {'-c'},
+    'python3': {'-c'},
+    'node':    {'-e', '--eval', '-p', '--print'},
+    'ruby':    {'-e', '--eval'},
+    'bash':    {'-c'},
+    'sh':      {'-c'},
+}
+
+# 各引擎的内联代码里「危险 API」检测正则
+_SCRIPT_DANGER_PATTERNS = {
+    'python':  r'(os\.system|os\.popen|os\.spawn|subprocess\.'
+               r'|exec\(|eval\(|__import__'
+               r'|shutil\.rmtree|pathlib\.Path\([^)]*\)\.unlink)',
+    'python3': r'(os\.system|os\.popen|os\.spawn|subprocess\.'
+               r'|exec\(|eval\(|__import__'
+               r'|shutil\.rmtree|pathlib\.Path\([^)]*\)\.unlink)',
+    'node':    r'(child_process|require\s*\(\s*[\'"]child_process'
+               r'|fs\.(rm|rmSync|unlink|unlinkSync|rmdir|rmdirSync|writeFile|writeFileSync)'
+               r'|process\.binding'
+               r'|global\.process\.mainModule'
+               r'|eval\s*\()',
+    'ruby':    r'(system\s*\(|exec\s*\(|`|%x\{|IO\.popen|FileUtils\.rm_rf)',
+    'bash':    r'(rm\s+-rf|curl\s+.*\|\s*sh|wget\s+.*\|\s*sh|dd\s+if=)',
+    'sh':      r'(rm\s+-rf|curl\s+.*\|\s*sh|wget\s+.*\|\s*sh|dd\s+if=)',
+}
+
+
+def _check_script_engine_safety(cmd_name: str, safe_args: list[str]) -> str | None:
+    """
+    检查脚本引擎的命令参数是否含危险内联代码。
+
+    返回：
+      - 安全 → None
+      - 命中危险模式 → 错误字符串（调用方直接 return）
+
+    与旧实现的区别：
+      - 旧实现用 `re.search(r' -c\\s+["\\']', args_str)` 依赖引号，
+        但 shlex.split 已经剥掉引号，导致检查从未生效
+      - 新实现直接遍历 safe_args 判断 flag，再对参数拼接做 API 匹配
+    """
+    if cmd_name not in SCRIPT_ENGINES:
+        return None
+
+    eval_flags = _EVAL_FLAGS.get(cmd_name, set())
+    if not eval_flags:
+        return None
+
+    # 1. 判断参数里是否含「执行内联代码」的 flag
+    has_eval = any(arg in eval_flags for arg in safe_args)
+    if not has_eval:
+        return None
+
+    # 2. 对完整参数（含代码字符串）做危险 API 匹配
+    args_str = " ".join(safe_args)
+    pattern = _SCRIPT_DANGER_PATTERNS.get(cmd_name)
+    if pattern and re.search(pattern, args_str, re.IGNORECASE):
+        return (
+            f"Error: Dangerous API detected in `{cmd_name} {sorted(eval_flags)[0]} ...` "
+            f"code snippet, blocked."
+        )
+    return None
 
 # 禁止访问的路径模式（正则）
 FORBIDDEN_PATH_PATTERNS = [
@@ -1087,15 +1171,9 @@ def execute_background_safe(command: str, timeout: int = 300) -> str:
         else:
             safe_args.append(arg)
     # ==================== 3. 脚本引擎动态代码执行拦截 ====================
-    # 针对 python, bash, sh, node, ruby 等，拦截 -c/-e 中的危险调用
-    SCRIPT_ENGINES = {'python', 'python3', 'bash', 'sh', 'node', 'ruby'}
-    if cmd_name in SCRIPT_ENGINES:
-        args_str = ' '.join(safe_args)
-        # 检测是否使用了 -c 或 -e 参数（执行代码字符串）
-        if re.search(r' -c\s+["\']', args_str) or re.search(r' -e\s+["\']', args_str):
-            # 拦截 os.system, subprocess, exec, eval, __import__ 等
-            if re.search(r'(os\.system|subprocess\.|exec\(|eval\(|__import__)', args_str, re.IGNORECASE):
-                return "Error: Dynamic code execution in script engine detected and blocked."
+    err = _check_script_engine_safety(cmd_name, safe_args)
+    if err:
+        return err
     # ---------- 5. 构建 Popen 参数（跨平台） ----------
     popen_kwargs = {
         'cwd': str(CURRENT_WORKDIR),
@@ -1729,13 +1807,10 @@ def execute_command_safe(command: str, timeout: int = 120) -> str:
         else:
             safe_args.append(arg)
 
-    # 6. 脚本引擎动态代码执行拦截
-    SCRIPT_ENGINES = {'python', 'python3', 'bash', 'sh', 'node', 'ruby'}
-    if cmd_name in SCRIPT_ENGINES:
-        args_str = ' '.join(safe_args)
-        if re.search(r' -c\s+["\']', args_str) or re.search(r' -e\s+["\']', args_str):
-            if re.search(r'(os\.system|subprocess\.|exec\(|eval\(|__import__)', args_str, re.IGNORECASE):
-                return "Error: Dynamic code execution in script engine detected and blocked."
+    # 6. 脚本引擎动态代码执行拦截（详见 _check_script_engine_safety）
+    err = _check_script_engine_safety(cmd_name, safe_args)
+    if err:
+        return err
 
     # ========== 7. 执行：Popen + 进程组隔离 ==========
     popen_kwargs = {
