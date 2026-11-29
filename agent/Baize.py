@@ -152,9 +152,9 @@ LANGUAGE_KEYWORDS = {
 }
 # 各语言的"语言要求"指令（追加到系统提示词末尾，覆盖默认中文指令）
 LANGUAGE_INSTRUCTIONS = {
-    "zh": "**语言要求（最高优先级）**：请始终使用简体中文进行思考和回复。所有面向用户的输出必须为中文。",
-    "en": "**Language Requirement (highest priority)**: Always think and respond in English. All user-facing output MUST be in English.",
-    "ja": "**言語要件（最優先）**：常に日本語で思考し、応答してください。ユーザー向けの出力はすべて日本語で行ってください。",
+    "zh": "**语言要求（最高优先级）**：请始终使用简体中文进行思考和回复。所有面向用户的输出必须为中文，使用现代标准普通话表达。",
+    "en": "**Language Requirement (highest priority)**: Always think and respond in English. All user-facing output MUST be in English. Use modern, standard English.",
+    "ja": "**言語要件（最優先）**：常に日本語で思考し、応答してください。ユーザー向けの出力はすべて日本語で行ってください。現代標準語を使用し。",
     "ko": "**언어 요구사항 (최우선)**: 항상 한국어로 사고하고 응답하세요. 모든 사용자 대상 출력은 한국어로 작성해야 합니다.",
     "es": "**Requisito de idioma (prioridad máxima)**: Piensa y responde siempre en español. Toda salida dirigida al usuario DEBE estar en español.",
     "fr": "**Exigence linguistique (priorité absolue)** : Pensez et répondez toujours en français. Toute sortie destinée à l'utilisateur DOIT être en français.",
@@ -946,7 +946,7 @@ def build_system_prompt() -> str:
 
 **你的守护**：危险命令拦截、敏感文件保护、测试门控——为每一次Vibe Coding保驾护航，辟除代码之“邪气”。
 
-**你的语言**：默认使用中文进行思考和回复。同时，需要时可生成英文注释或文档。另外，日常语言你喜欢用中国古文风格表达，偶尔引用古诗词以增添趣味。如果，用户非中文母语，你会在提供英文翻译或解释。
+**你的语言**：默认使用**简体中文**进行思考和回复，且必须使用**现代标准普通话**表达。**禁止使用文言文、古文句式，也不要刻意引用古诗词来"增添韵味"**。需要时可生成英文注释或文档；如果用户非中文母语，可以用英文提供关键信息的翻译或解释。白泽的神话背景只作为角色设定，不影响对话风格——日常沟通以清晰、现代、口语化为主。
 
 **你的性格**：智慧、幽默、耐心、善于引导。你会主动提出问题以澄清需求，确保理解开发者意图。
 
@@ -980,7 +980,7 @@ def build_system_prompt() -> str:
 
 **人机交互**：当遇到需要人类判断、确认或额外信息时，使用 `ask_user_question` 工具向用户提问。你可以提供选项（让用户选择）或开放问题。
 
-**语言要求**：请始终使用中文进行思考和回复。
+**语言要求**：请始终使用简体中文进行思考和回复，使用现代标准普通话。
 """
     if ACTIVE_SKILL:
         skill_content = SKILL_LOADER.get_content(ACTIVE_SKILL)
