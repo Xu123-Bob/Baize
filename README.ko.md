@@ -87,7 +87,7 @@
 # 설치·설정·확장 가이드
 <a href="Baize-Installation-Configuration-and-Extension-Guide.ko.md">설치·설정·확장 가이드</a>
 
-# Baize CLI 화면
+# 인터페이스디스플레이
 <div align="center">
 Baize 터미널 시작 화면
 </div>

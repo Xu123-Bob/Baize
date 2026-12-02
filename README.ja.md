@@ -87,7 +87,7 @@
 # インストール・設定・拡張ガイド
 <a href="Baize-Installation-Configuration-and-Extension-Guide.ja.md">インストール・設定・拡張ガイド</a>
 
-# 白澤 CLI 画面
+# インタラクティブなインタフェースを示します
 <div align="center">
 白澤 ターミナル起動画面
 </div>

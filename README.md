@@ -96,7 +96,7 @@
 
 
 
-# 白泽CLI界面
+# 交互界面展示
 <div align="center">
 白泽 终端启动界面
 </div>

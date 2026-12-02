@@ -87,7 +87,7 @@ Static website: https://baize-agent-website.pages.dev/
 # Installation, Configuration and Extension Guide
 <a href="Baize-Installation-Configuration-and-Extension-Guide.en.md">Installation, Configuration and Extension Guide</a>
 
-# Baize CLI Interface
+# Interactive interface display
 <div align="center">
 Baize terminal startup screen
 </div>

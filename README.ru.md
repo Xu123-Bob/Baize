@@ -87,7 +87,7 @@
 # Руководство по установке, настройке и расширению
 <a href="Baize-Installation-Configuration-and-Extension-Guide.ru.md">Руководство по установке, настройке и расширению</a>
 
-# Интерфейс Baize CLI
+# Отображение интерфейса взаимодействия
 <div align="center">
 Экран запуска терминала Baize
 </div>
