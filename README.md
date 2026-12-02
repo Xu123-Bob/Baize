@@ -1,10 +1,10 @@
 <div align="center">
 
-<img src="image/logopage02.png" alt="Baize Logo" width="320" />
+<img src="image/logopage02.png" alt="白泽 Baize Logo" width="320" />
 
-# Baize
+# 白泽 Baize
 
-**Speak freely, keep secrets sealed**
+**知无不言，守口如瓶**
 
 <p align="center">
   <a href="https://atomgit.com/Com_Xu/Baize">
@@ -35,6 +35,7 @@
   <a href="image/抖音.png">
     <img src="https://img.shields.io/badge/抖音-扫码关注-FE2C55?style=flat-square&logo=douyin&logoColor=white" alt="抖音">
   </a>
+  
 </p>
 
 <p align="center">
@@ -51,956 +52,375 @@
 
 ----------
 
-A security assistant for Vibe Coding and data analysis, inspired by a Chinese mythical beast.
+中国神兽化身VibeCoding的安全助手。
 
-**An open-source Coding Agent CLI with strong privacy protection and multilingual interaction. It supports multiple backends (DeepSeek / OpenAI-compatible / Zhipu / Tongyi / Kimi / local Ollama) and provides full capabilities such as tool calling, skill loading, subagent delegation, context compression, and a secure sandbox.**
+**一个开源的Coding Agent，具有强大的隐私保护与多语种交互的功能，支持多后端（DeepSeek / OpenAI 兼容 / 智谱 / 通义 / Kimi/ Ollama 本地），具备工具调用、技能加载、子代理委派、上下文压缩、安全沙箱等完整能力。**
 
-**The version with Docker has been added. The Zip file has also been included in the release.**
-
-This project has been put to the test in practice by me at the Beijing 2026 AI Youth Hackathon.
+**目前产品已上架微软商城**
 
 ----------
 
-# Core Advantages
+# 端侧隐私保护
+- **双向可逆隐私保护**：保护你的敏感信息在发送给 LLM 之前就被替换为占位符，收到响应后再自动还原。整个过程对用户无感——你看到的历史、工具参数、最终答案始终是原文，而 LLM 看到的永远是 `«PZ_PHONE_a3f8b2c1d4e5f6a7»` 这样的**随机不可猜测占位符**。
+- **落盘全面脱敏**：会话文件、压缩转录、审计日志在写盘前自动脱敏（默认开启），磁盘上永远不出现明文 PII。
+- **抗注入**：占位符使用 64 位密码学随机 token，无法枚举、无法伪造、无法重放；会话切换后旧占位符立即失效。
+- **多种方式开启隐私保护**：可以通过命令行输入自然语言，同时支持使用更精准的`/privacy`命令开启隐私保护模式
+- **agent本地化**：本产品无远程数据库，完全本地化运行，不会收集用户信息
 
-## Privacy Protection
 
-- **Bidirectional reversible privacy protection**: Sensitive information is replaced with placeholders before being sent to the LLM, and automatically restored after the response is received. The entire process is invisible to users: the history, tool parameters, and final answers you see always contain the original text, while the LLM always sees random, unguessable placeholders such as `«PZ_PHONE_a3f8b2c1d4e5f6a7»`.
-- **Comprehensive redaction on disk**: Session files, compressed transcripts, and audit logs are automatically redacted before being written to disk (enabled by default). Plaintext PII never appears on disk.
-- **Injection resistance**: Placeholders use 64-bit cryptographic random tokens and cannot be enumerated, forged, or replayed. Old placeholders become invalid immediately after switching sessions.
-- **Multiple ways to enable privacy protection**: You can enable it through natural language input in the CLI, or use the more precise `/privacy` command.
-- **Local-first agent**: This product has no remote database and runs fully locally. It does not collect user information.
 
-# Features
+# 特性
+- **多后端支持**：终端支持DeepSeek、任意 OpenAI 兼容接口（GLM / Qwen / Kimi/ OpenAI）、本地 Ollama，一键切换。
+- **零配置启动**：首次运行自动生成配置文件，用户只需填一次密钥。
+- **隐私脱敏**：发送给 LLM 前自动识别并脱敏 **30+ 类**敏感信息（手机号、邮箱、身份证、护照、银行卡、国际号码、API Key、JWT、数据库连接串、MAC 地址……），收到响应后自动还原；**落盘时同样脱敏**，磁盘不留明文；支持标准 / 严格两级模式，可用自然语言或 `/privacy` 命令切换。
+- **多语言交互**：中/英/日/韩/西/法/德/俄/阿 九种语言自由切换，说一句 `English` 或 `/lang ja` 即可，AI 全程用对应语言思考与回复。
+- **完整工具链**：bash 执行、文件读写编辑、glob/grep 搜索、网页搜索抓取、后台任务、任务与待办管理。
+- **技能系统（Skills）**：按需加载领域知识（SKILL.md），让 AI 在特定场景下更专业。
+- **子代理（Subagents）**：把复杂任务委派给独立上下文的子代理，避免污染主会话。
+- **钩子（Hooks）**：Python 或 Shell 钩子，支持工具调用前后拦截、审计日志、自动格式化、测试门控。
+- **MCP 协议**：通过 Model Context Protocol 接入外部工具服务器（GitHub、Filesystem 等）。
+- **上下文压缩**：两级压缩（工具结果截断 + LLM 摘要），支持超长对话。
+- **安全沙箱**：命令白名单、路径逃逸检测、危险命令拦截、敏感文件保护、脚本注入拦截。
+- **黑金主题终端**：中文宽度自适应，代码高亮、Diff 着色、思考折叠。
+- **桌面版直接下载**：已于微软商城上架桌面版Baize Agent，可直接下载使用
 
-- **Multi-backend support**: DeepSeek, any OpenAI-compatible endpoint (GLM / Qwen / Kimi / OpenAI), and local Ollama. Switch with one configuration change.
 
-- **Zero-configuration startup**: Configuration files are generated automatically on first run. Users only need to enter their API key once.
 
-- **Privacy redaction**: Automatically identifies and redacts **30+ types** of sensitive information before sending to the LLM (phone numbers, emails, ID cards, passports, bank cards, international numbers, API keys, JWTs, database connection strings, MAC addresses, etc.), and restores them after receiving the response. **The same redaction is applied when writing to disk**, so no plaintext is left on disk. Supports standard and strict modes, switchable via natural language or the `/privacy` command.
+# 产品介绍
+静态网址：https://baize-agent-website.pages.dev/
 
-- **Multilingual interaction**: Freely switch among nine languages: Chinese, English, Japanese, Korean, Spanish, French, German, Russian, and Arabic. Say `English` or use `/lang ja`, and the AI will think and reply in the corresponding language throughout the session.
 
-- **Complete toolchain**: bash execution, file read/write/edit, glob/grep search, web search and fetch, background tasks, and task/todo management.
 
-- **Skill system (Skills)**: Load domain knowledge on demand (`SKILL.md`) so the AI can be more professional in specific scenarios.
+# 安装配置与扩展指南
+<a href="Baize-安装配置与扩展指南.md">安装配置与扩展指南</a> 
 
-- **Subagents**: Delegate complex tasks to subagents with independent contexts to avoid polluting the main session.
 
-- **Hooks**: Python or Shell hooks that support pre/post tool-call interception, audit logs, automatic formatting, and test gating.
 
-- **MCP protocol**: Connect to external tool servers (GitHub, Filesystem, etc.) through the Model Context Protocol.
-
-- **Context compression**: Two-level compression (tool-result truncation + LLM summarization) supports very long conversations.
-
-- **Secure sandbox**: Command allowlist, path-escape detection, dangerous-command blocking, sensitive-file protection, and script-injection interception.
-
-- **Black-gold themed CLI**: Chinese-width adaptation, syntax highlighting, diff coloring, and collapsible thinking.
-
-- **Deployable Online**: Release the Docker deployment version v3.0.0. It can be deployed on the public network by delegating to a cloud server.
-
-# Product Introduction
-Static website: https://baize-agent-website.pages.dev/
-
-# Baize CLI Interface
-
+# 白泽CLI界面
 <div align="center">
-Baize CLI startup screen
+白泽 终端启动界面
 </div>
 
 <p align="center">
-  <img src="image/clipage01.jpg" alt="Baize CLI startup screen" width="800" />
+  <img src="image/clipage01.jpg" alt="白泽 CLI 启动界面" width="800" />
 </p>
 
 <div align="center">
-Baize CLI running screen -- 01
+白泽 终端运行界面--01
 </div>
 
 <p align="center">
-  <img src="image/clipage02.jpg" alt="Baize CLI running screen" width="800" />
+  <img src="image/clipage02.jpg" alt="白泽 CLI 启动界面" width="800" />
 </p>
 
 <div align="center">
-Baize CLI running screen -- 02
+白泽 终端运行界面--02
 </div>
 
 <p align="center">
-  <img src="image/clipage03.jpg" alt="Baize CLI running screen" width="800" />
+  <img src="image/clipage03.jpg" alt="白泽 CLI 启动界面" width="800" />
 </p>
 
-# Installation
-
-## Prerequisites
-
-- Python 3.10+ (requires `tomllib`; built in on 3.11+; on 3.10 install `tomli`)
-- pip
-
-## Install from Source
-
-### Two download methods
-
-1. `pip install https://github.com/Xu123-Bob/Baize.git`
-
-    bash -- press Win+R, enter `cmd`, then run:
-
-    baize
-
-2. On the repository page, click `<> Code` --> `Download ZIP`.
-
-(1) After extracting, enter the directory:
-
-    bash -- press Win+R, enter cmd
-
-    cd path\to\extracted\directory
-
-    pip install -r requirements.txt
-
-    python -m Baize
-
-After installation, press Win+R, enter `cmd`, open the CLI, type `baize`, and run it.
-
-(2) After downloading the ZIP, install locally. Extract it, enter the directory, and run:
-
-    bash -- press Win+R, enter cmd
-
-    pip install .
-
-After installation, press Win+R, enter `cmd`, open the CLI, type `baize`, and run it.
-
-### Optional: Install Data Access Dependencies (Important for Data Analysis)
-
-If you need Baize to drive SPSS or SQL databases, install the additional dependencies:
-
-```bash
-pip install -r requirements-data.txt
-```
-
-`requirements-data.txt` includes:
-
-- `spss-studio-mcp`: SPSS statistical analysis MCP server (requires IBM SPSS Statistics installed locally)
-- `atengk-mcp-server-rdbms`: General relational database MCP server (PostgreSQL / MySQL / SQL Server / Oracle / Dameng, etc.)
-- `pyodbc`: ODBC Python binding required by SQL Server
-
-Alternatively, if the project is installed via `pyproject.toml`, you can use extras:
-
-```bash
-pip install -e ".[data]"          # Install all data access dependencies
-pip install -e ".[spss]"          # SPSS only
-pip install -e ".[sql]"           # General SQL only
-pip install -e ".[sql-mssql]"     # SQL Server only (includes pyodbc)
-```
-
-- **⚠️ SQL Server users: `pyodbc` is only the Python binding. You also need Microsoft ODBC Driver 18 for SQL Server installed at the system level.**
-- **⚠️ SPSS users: `spss-studio-mcp` is only an MCP bridge. IBM SPSS Statistics (versions 20–31) must be installed locally and properly licensed, and the `SPSS_INSTALL_PATH` environment variable must point to the SPSS installation directory. Full statistical analysis with the SPSS engine is mainly supported on Windows. On Linux/macOS, it can fall back to "file mode" (read `.sav` files, inspect metadata, preview data, but no statistical analysis).**
-
-### Optional: Online Deployment
-1、Docker Image Setup
-- Download Docker Desktop (Windows / macOS) or Docker Engine (Docker CE) --- for Linux servers
-- Download URL: https://docs.docker.com/get-started/get-docker/
-- For quick installation on Linux, you can use the universal script:
-```bash
-curl -fsSL https://get.docker.com | sh
-sudo systemctl start docker
-sudo systemctl enable docker
-```
-- For specific usage, complete it under AI guidance
-
-2、Deployment Principles
-- Minimal-intrusion modification, achieving physical isolation between the local CLI and Web environments
-- To fully isolate the API Keys and chat histories of CLI and Web, we introduced the `BAIZE_HOME` environment variable in `config.py`
-- Local Docker containerization and full-stack development; the backend uses the FastAPI framework; session state uses `asyncio.to_thread` to place the synchronous `agent_loop` in a background thread; secure authentication uses REST API and WebSocket
-- If pulling the Docker base image is slow, replace it with `docker.m.daocloud.io`
-- Mount the four data volumes `baize-config`, `baize-workspace`, `baize-sessions`, and `baize-logs` via `docker-compose.yml` to achieve data persistence
-- Recommended server configuration: 2 cores and 4 GB or above (2 cores and 2 GB is a tight balance; the Agent is prone to OOM when executing complex tasks)
-
-3、Deployment Preview
 <div align="center">
-BaiZe Web startup interface
+白泽 桌面版启动界面--01
 </div>
 
 <p align="center">
-  <img src="image/baize-docker-可部署云端服务器.jpg" alt="白泽 web 启动界面" width="800" />
+  <img src="image/clipage05.jpg" alt="桌面版 启动界面" width="800" />
+</p>
+
+<div align="center">
+白泽 桌面版运行界面--01
+</div>
+
+<p align="center">
+  <img src="image/clipage04.jpg" alt="桌面版 运行界面" width="800" />
+</p>
+
+<div align="center">
+白泽 桌面版运行界面--02
+</div>
+
+<p align="center">
+  <img src="image/clipage06.jpg" alt="桌面版 运行界面" width="800" />
 </p>
 
 
-# Quick Start
+# 多语言交互（终端）
+白泽支持**九种语言**：中文、English、日本語、한국어、Español、Français、deutsch、русский、العربية。
 
-## Run with an LLM API
-
-1. First run
-
-```bash
-baize
+有两种切换方式：
+## 方式一：直接说话（自动检测）
+白泽会自动识别你输入的语言并切换：
 ```
+>>> 降旨：Hello, help me write a Python script
+[系统] 已检测到输入语言为 English，白泽已切换为 English 交互。
+（白泽用英文回复）
 
-On first run, Baize automatically generates two configuration files:
-
+>>> 降旨：日本語で答えてください
+[系统] 已检测到输入语言为 日本語，白泽已切换为 日本語 交互。
+（白泽用日文回复）
 ```
-~/.baize/config.toml   # Backend configuration (choose DeepSeek / OpenAI / Ollama)
-
-~/.baize/.env          # Key file
+## 方式二：手动命令
 ```
-
-On Windows, the path is `C:\Users\YourUserName\.baize\`.
-
-**2. Choose a backend**
-
-Open `~/.baize/config.toml` and modify **active_provider** (this step is required):
-
-```toml
-# Baize configuration file
-# Modify active_provider to switch backends
-# Possible values: "deepseek" / "qwen" / "kimi" / "glm" / "openai" / "ollama"
-
-active_provider = "deepseek"
-
-[model_providers.deepseek]
-name = "DeepSeek"
-base_url = "https://api.deepseek.com"
-env_key = "DEEPSEEK_API_KEY"
-model = "deepseek-flash"
-
-[model_providers.qwen]
-name = "Qwen"
-base_url = "https://dashscope.aliyuncs.com/compatible-mode/v1"
-env_key = "DASHSCOPE_API_KEY"
-model = "qwen-plus"
-
-[model_providers.kimi]
-name = "Kimi"
-base_url = "https://api.moonshot.cn/v1"
-env_key = "MOONSHOT_API_KEY"
-model = "kimi-k2.7-code"
-
-[model_providers.glm]
-name = "GLM"
-base_url = "https://open.bigmodel.cn/api/paas/v4"
-env_key = "ZHIPUAI_API_KEY"
-model = "glm-4-plus"
-
-[model_providers.openai]
-name = "OpenAI"
-base_url = "https://api.openai.com/v1"
-env_key = "OPENAI_API_KEY"
-model = "gpt-4o"
-
-[model_providers.ollama]
-name = "Ollama (local)"
-base_url = "http://localhost:11434/v1"
-env_key = ""
-model = "qwen2.5:7b"
-```
-
-**3. Enter your API key**
-
-Edit `~/.baize/.env`. **If you need to use a particular LLM, remove the leading `#` from that provider's key line, add `#` in front of the other LLM keys to lock their output, enter the API key, and make sure to save the file. It takes effect only after saving**:
-
-```env
-# ============================================================
-# Baize key file
-# ============================================================
-# Only fill in the key for the backend you want to use; keep the rest commented out.
-# Variable names must match the env_key fields in config.toml.
-#
-# Location:
-#   Linux / macOS: ~/.baize/.env
-#   Windows:       C:\Users\YourUserName\.baize\.env
-# ============================================================
-
-# ---------- DeepSeek (default backend) ----------
-# Get it at: https://platform.deepseek.com/api_keys
-DEEPSEEK_API_KEY=
-
-# ---------- OpenAI or any OpenAI-compatible endpoint (optional) ----------
-# Suitable for Groq, Tongyi, Moonshot, Zhipu, OpenAI, etc.
-# Note: base_url is configured in [model_providers.xxx] in config.toml, not here.
-# OPENAI_API_KEY=
-
-# ---------- Tongyi Qianwen (optional) ----------
-# Get it at: https://dashscope.console.aliyun.com/
-# DASHSCOPE_API_KEY=
-
-# ---------- Kimi / Moonshot (optional) ----------
-# Get it at: https://platform.moonshot.cn/console/api-keys
-# MOONSHOT_API_KEY=
-
-# ---------- Zhipu GLM (optional) ----------
-# Get it at: https://open.bigmodel.cn/usercenter/apikeys
-# ZHIPUAI_API_KEY=
-
-# ---------- Custom gateway (optional) ----------
-# CUSTOM_API_KEY=
-
-# ---------- Ollama (local model, no key required) ----------
-# Just make sure Ollama is running on localhost:11434. No configuration is needed here.
-```
-
-4. Restart
-
-```bash
-baize
-```
-
-If you see the black-gold logo and welcome message, startup succeeded.
-
-## Ollama Local Models (Zero Cost)
-
-Don't want to use a cloud API? Use local Ollama:
-
-    bash
-
-    # 1. Install Ollama: https://ollama.com/download
-    # 2. Pull a model
-    ollama pull qwen2.5:7b
-
-    # 3. Start the Ollama service
-    ollama serve
-
-    # 4. Modify ~/.baize/config.toml
-    active_provider = "ollama"
-
-    # 5. Start Baize
-    baize
-
-Recommended models: `qwen2.5:7b` (strong Chinese), `llama3.1:8b`, `deepseek-r1:7b`.
-
-# Usage Examples
-
-After startup, describe your needs in natural language at the `>>> Decree:` prompt:
-
-```
->>> Decree: Write a Python script to scrape Douban Top250 and save it as CSV
-
->>> Decree: Help me check type errors in all Python files under src/
-
->>> Decree: Find all places in this repository that use requests and change them to httpx
-```
-
-## Multilingual Interaction
-
-Baize supports **nine languages**: Chinese, English, Japanese, Korean, Spanish, French, German, Russian, and Arabic.
-
-There are two ways to switch:
-
-### Method 1: Just Speak (Automatic Detection)
-
-Baize automatically detects the language of your input and switches:
-
-```
->>> Decree: Hello, help me write a Python script
-[System] Detected input language: English. Baize has switched to English interaction.
-(Baize replies in English)
-
->>> Decree: 日本語で答えてください
-[System] Detected input language: Japanese. Baize has switched to Japanese interaction.
-(Baize replies in Japanese)
-```
-
-### Method 2: Manual Command
-
-```
->>> Decree: /lang                # Show current language and available list
-[System] Current language: Chinese (zh)
-[System] Available languages:
-    zh    Chinese ←
+>>> 降旨：/lang                # 查看当前语言和可用列表
+[系统] 当前语言：中文 (zh)
+[系统] 可用语言：
+    zh    中文 ←
     en    English
     ja    日本語
     ko    한국어
     es    Español
     fr    Français
 
->>> Decree: /lang English        # Switch by language name
->>> Decree: /lang ja             # Switch by language code
->>> Decree: /lang 西班牙语        # Chinese name also works
+>>> 降旨：/lang English        # 用语言名切换
+>>> 降旨：/lang ja             # 用语言代码切换
+>>> 降旨：/lang 西班牙语        # 中文名也可以
 ```
+支持**语言名 / 语言代码 / 中文名 / 原文名**四种写法。例如切换英文时，`English`、`en`、`英语`、`英文` 任意一种都可以。
 
-Supports **language name / language code / Chinese name / native name**. For example, to switch to English, any of `English`, `en`, `英语`, or `英文` works.
 
-## Built-in Commands
+# 安全设计（核心）
+白泽默认启用以下安全机制：
+- **命令白名单**：仅允许 ls、cat、grep、git、python3 等常用命令。
+- **路径逃逸检测**：所有文件操作限制在当前工作目录和 /tmp 内。
+- **危险命令拦截**：拦截 rm -rf /、fork bomb、curl | sh、git push --force 等模式。
+- **敏感文件保护**：禁止修改 .env、.ssh/、id_rsa、*.pem 等。
+- **脚本注入拦截**：检测 python -c "os.system(...)" 类绕过。
+- **进程资源限制**：Linux/macOS 下限制 CPU、内存、进程数。
+- **隐私脱敏（双向可逆）**：出站时 PII 替换为随机占位符，入站时还原；落盘时独立脱敏。
+- **占位符抗注入**：64 位密码学随机 token + 输入侧中和 + 会话隔离。
+- **审计日志脱敏**：`hook_audit_log` 写盘前脱敏 + 截断 + 失败拒写。
+如果你需要在受信任的项目中放宽限制，可修改 Baize.py 中的 ALLOWED_COMMANDS 和 FORBIDDEN_PATH_PATTERNS。
 
-- `/exit`, `/quit` --> Exit Baize
-- `/clear` --> Clear conversation history, todos, thinking records, and tool records
-- `/compact` --> Manually compress context (use when the conversation is too long)
-- `/commit` --> Save the current session and commit to Git (if inside a Git repository)
-- `/lang` --> Show the current language; `/lang en` switches to English (supports language codes or names)
-- `/skills` --> List all available skills
-- `/skills reload` --> Reload the user skills directory
-- `/unload` --> Unload the currently active skill
-- `/show thought` --> Show the full thinking record
-- `/show tool` --> Show tool-call records
-- `/show all` --> Show all session history
-- `/skill-name` --> Load a specified skill (supports fuzzy matching)
-- `/privacy` --> Privacy redaction control (`on / off / strict / status / rules / test / clear`)
-- `/privacy rule-off <name>` --> Disable a redaction rule (e.g. `/privacy rule-off phone_intl`)
-- `/privacy rule-on <name>` --> Re-enable a rule
 
-## Data Access Usage Examples
 
-After configuring SPSS / SQL, you can drive them directly with natural language:
+# 隐私脱敏（核心）
+白泽内置**双向可逆 + 落盘脱敏**的隐私保护机制，覆盖从输入到磁盘的完整链路：
+- **出站**：发给 LLM 之前，PII 被替换为不可猜测的占位符
+- **入站**：LLM 响应里的占位符被还原为原文
+- **落盘**：会话文件、压缩转录、审计日志写盘前**独立脱敏**，磁盘不留明文
+**默认关闭**，需要时开启。
 
-```text
->>> Decree: Use SPSS to open data.sav and tell me the variable list and sample size
-
->>> Decree: Run descriptive statistics on data.sav, then run a linear regression
-
->>> Decree: Query the sales table for orders with sales amount over 100,000 last month, grouped by customer
-
->>> Decree: Export the SPSS analysis results to CSV, then join them with customer master data using SQL
+## 两种开启方式
+### 方式一：自然语言
+直接在对话中说：
 ```
+>>>降旨：开启隐私脱敏
+[系统] 隐私脱敏已开启（标准模式）。
 
-# Extension Mechanisms
+>>>降旨：开启严格脱敏
+[系统] 隐私脱敏已开启（严格模式）。
 
-Baize supports four extension mechanisms. Place them in the current working directory and they take effect.
-
-## Skills
-
-Write domain knowledge in `./skills/<skill-name>/SKILL.md`. The AI will proactively load it when encountering complex tasks.
-
-    markdown
-
-    ---
-    name: pandas-eda
-
-    description: Best practices for exploratory data analysis with pandas
-
-    tags: data,python
-    ---
-
-    # Pandas EDA Guide
-
-    ## Core Steps
-    1. df.info() to inspect field types and missing values
-    2. df.describe() for statistical description
-    ...
-
-You can also manually load it in the conversation with `/pandas-eda`.
-
-## Subagents
-
-Define specialized subagents in `./subagent/<role-name>/AGENT.md`. The main agent can delegate tasks through the `agent` tool.
-
-    markdown
-
-    ---
-    name: code-reviewer
-
-    description: Strict code reviewer
-    ---
-
-    You are a senior code reviewer. During review, prioritize:
-    1. Boundary conditions and exception handling
-    2. Resource leaks
-    3. Concurrency safety
-    ...
-
-## Hooks
-
-Place `PreToolUse-*.sh`, `PostToolUse-*.sh`, and `Stop-*.sh` under `./hooks/`. They receive JSON input and return a decision:
-
-```bash
-#!/bin/bash
-# PreToolUse-guard.sh
-read -r input
-if echo "$input" | grep -q "rm -rf"; then
-  echo '{"hookSpecificOutput":{"permissionDecision":"block","permissionDecisionReason":"Deletion prohibited"}}'
-fi
+>>>降旨：关闭隐私保护
+[系统] 隐私脱敏已关闭。
 ```
+### 方式二：斜杠命令
+- `/privacy on` 开启标准模式
+- `/privacy strict` 开启严格模式
+- `/privacy off` 关闭
+- `/privacy status` 查看状态、会话 ID、规则数、LRU/TTL 统计
+- `/privacy rules` 列出全部规则（含启用状态）
+- `/privacy rule-off <name>` 禁用某条规则
+- `/privacy rule-on  <name>` 重新启用
+- `/privacy test <文本>` 测试脱敏效果
+- `/privacy clear` 清空占位符映射并**轮换会话 ID**
 
-Python hooks can directly call built-in APIs (see `hook_*` functions in `Baize.py`).
 
-## MCP Servers
+## 两级模式
+**标准** ：中国大陆手机号、身份证号、银行卡号（Luhn 校验）、邮箱、IPv4/IPv6、OpenAI/Anthropic/GitHub/AWS API Key、Bearer Token、私钥块、密码字段、URL 凭证 
 
-Configure external tool servers in `./MCP/mcp_config.json`:
-
-```json
-{
-  "mcpServers": [
-    {
-      "name": "filesystem",
-      "command": "npx",
-      "args": ["-y", "@modelcontextprotocol/server-filesystem", "."],
-      "env": {},
-      "enabled": true
-    }
-  ]
-}
+**严格** ： 标准模式全部 + 中文姓名、QQ 号、微信号、中国大陆车牌号 
+## 工作原理
 ```
+用户输入（含真实 PII）→ messages 存原文
 
-# Security Design (Core)
+    ↓  sanitize_messages()
 
-Baize enables the following security mechanisms by default:
+发给 LLM 的是 [[PHONE_1]]、[[EMAIL_1]]
 
-- **Command allowlist**: Only common commands such as `ls`, `cat`, `grep`, `git`, and `python3` are allowed.
-- **Path escape detection**: All file operations are restricted to the current working directory and `/tmp`.
-- **Dangerous command blocking**: Blocks patterns such as `rm -rf /`, fork bombs, `curl | sh`, and `git push --force`.
-- **Sensitive file protection**: Prohibits modification of `.env`, `.ssh/`, `id_rsa`, `*.pem`, etc.
-- **Script injection interception**: Detects bypasses such as `python -c "os.system(...)"`.
-- **Process resource limits**: Limits CPU, memory, and process count on Linux/macOS.
-- **Privacy redaction (bidirectional reversible)**: PII is replaced with random placeholders outbound and restored inbound; disk writes are independently redacted.
-- **Placeholder injection resistance**: 64-bit cryptographic random tokens + input-side neutralization + session isolation.
-- **Audit log redaction**: `hook_audit_log` redacts before writing, truncates, and refuses to write on failure.
+    ↓  LLM 响应
 
-If you need to relax restrictions in trusted projects, you can modify `ALLOWED_COMMANDS` and `FORBIDDEN_PATH_PATTERNS` in `Baize.py`.
-
-# Privacy Redaction (Core)
-
-Baize includes a built-in **bidirectional reversible + disk redaction** privacy protection mechanism covering the full path from input to disk:
-
-- **Outbound**: Before sending to the LLM, PII is replaced with unguessable placeholders.
-- **Inbound**: Placeholders in LLM responses are restored to the original text.
-- **Disk writes**: Session files, compressed transcripts, and audit logs are **independently redacted** before being written to disk. No plaintext remains on disk.
-
-**Disabled by default**; enable it when needed.
-
-## Two Ways to Enable
-
-### Method 1: Natural Language
-
-Say directly in the conversation:
-
+返回的占位符 → restore_message()
 ```
->>> Decree: Enable privacy redaction
-[System] Privacy redaction enabled (standard mode).
+还原为原文 → 落盘 / 显示 / 工具执行
+- **隐私脱敏（双向可逆）**：出站时 PII 替换为随机占位符，入站时还原；落盘时独立脱敏。
+- **占位符抗注入**：64 位密码学随机 token + 输入侧中和 + 会话隔离。
+- **审计日志脱敏**：`hook_audit_log` 写盘前脱敏 + 截断 + 失败拒写。
 
->>> Decree: Enable strict redaction
-[System] Privacy redaction enabled (strict mode).
 
->>> Decree: Disable privacy protection
-[System] Privacy redaction disabled.
+## 工具参数智能分级
+**会被脱敏**（纯文本参数，不参与实际执行）：
+- `todo`、`ask_user_question`、`task_create`、`task_update`
+**不脱敏**（路径/命令/URL 会被实际使用）：
+- `run_read` / `run_write` / `run_edit` / `run_glob` / `run_grep`（路径要用于 IO）
+- `run_bash` / `background_run`（命令要被执行）
+- `run_webfetch` / `web_search`（URL 要真的发到网络）
+- `set_workspace`（路径要 `chdir`）
+- `load_skills`（技能名是枚举）
+- `agent`（子代理上下文独立脱敏）
+- `mcp_*`（未知语义，保守处理）
+**落盘时全部脱敏**（因为落盘内容不会被重新执行，安全性优先）。
+
+
+## 落盘脱敏
+**默认开启**，独立于内存脱敏。即使 `/privacy off`（内存不脱敏），落盘仍至少走标准规则。
+**关键特性**：
+- 落盘脱敏使用**独立的、一次性的映射表**——落盘后的占位符**无法被还原**，因为映射表已丢弃
+- 落盘脱敏**失败时拒绝写出明文**（不降级、不静默跳过）
+- 若旧版 session 文件含明文，首次保存时自动脱敏重写
+**关闭方式**（不推荐）：修改 `Baize.py` 里的 `PERSIST_REDACT_ENABLED = False`。
+
+
+## 示例
 ```
+>>>降旨：/privacy test 我的手机号 13812345678，邮箱 a@b.com
+原文：我的手机号 13812345678，邮箱 a@b.com
+脱敏：我的手机号 [[PHONE_1]]，邮箱 [[EMAIL_1]]
+还原：我的手机号 13812345678，邮箱 a@b.com
 
-### Method 2: Slash Commands
+>>>降旨：/privacy status
+[隐私脱敏]
+当前模式 : 标准模式 (standard)
+会话 ID : 7d2f5e91
+启用规则数 : 34 / 41
+活跃占位符 : 2
+映射容量 : 2 / 2000
+TTL : 86400 秒
+LRU 淘汰 : 0
+TTL 淘汰 : 0
+脱敏调用次数: 3
+还原调用次数: 3
 
-- `/privacy on` enables standard mode
-- `/privacy strict` enables strict mode
-- `/privacy off` disables it
-- `/privacy status` shows status, session ID, rule count, and LRU/TTL statistics
-- `/privacy rules` lists all rules (including enabled status)
-- `/privacy rule-off <name>` disables a rule
-- `/privacy rule-on <name>` re-enables it
-- `/privacy test <text>` tests redaction results
-- `/privacy clear` clears the placeholder mapping and **rotates the session ID**
-
-## Two Modes
-
-**Standard**: Mainland China mobile numbers, ID card numbers, bank card numbers (Luhn check), emails, IPv4/IPv6, OpenAI/Anthropic/GitHub/AWS API keys, Bearer tokens, private key blocks, password fields, URL credentials.
-
-**Strict**: All standard rules + Chinese names, QQ numbers, WeChat IDs, mainland China license plate numbers.
-
-## How It Works
-
-User input (with real PII) → messages store the original text
-
-↓ `sanitize_messages()`
-
-What is sent to the LLM is `[[PHONE_1]]`, `[[EMAIL_1]]`
-
-↓ LLM response
-
-Returned placeholders → `restore_message()`
-
-Restored to original text → disk write / display / tool execution
-
-- **Privacy redaction (bidirectional reversible)**: PII is replaced with random placeholders outbound and restored inbound; disk writes are independently redacted.
-- **Placeholder injection resistance**: 64-bit cryptographic random tokens + input-side neutralization + session isolation.
-- **Audit log redaction**: `hook_audit_log` redacts before writing, truncates, and refuses to write on failure.
-
-## Intelligent Grading of Tool Parameters
-
-**Redacted** (plain-text parameters that do not participate in actual execution):
-
-- `todo`, `ask_user_question`, `task_create`, `task_update`
-
-**Not redacted** (paths/commands/URLs are actually used):
-
-- `run_read` / `run_write` / `run_edit` / `run_glob` / `run_grep` (paths are used for IO)
-- `run_bash` / `background_run` (commands are executed)
-- `run_webfetch` / `web_search` (URLs are actually sent to the network)
-- `set_workspace` (path is used for `chdir`)
-- `load_skills` (skill names are enumerated)
-- `agent` (subagent context is independently redacted)
-- `mcp_*` (unknown semantics; handled conservatively)
-
-**All redacted on disk write** (because disk content is not re-executed, security first).
-
-## Disk Redaction
-
-**Enabled by default**, independent of in-memory redaction. Even if `/privacy off` is used (no in-memory redaction), disk writes still go through at least the standard rules.
-
-**Key characteristics**:
-
-- Disk redaction uses an **independent, one-time mapping table**. Placeholders written to disk **cannot be restored**, because the mapping table is discarded.
-- If disk redaction **fails, Baize refuses to write plaintext** (no downgrade, no silent skip).
-- If an old session file contains plaintext, it will be automatically redacted and rewritten the first time it is saved.
-
-**How to disable** (not recommended): Set `PERSIST_REDACT_ENABLED = False` in `Baize.py`.
-
-## Example
-
-```
->>> Decree: /privacy test My phone number is 13812345678, email a@b.com
-Original: My phone number is 13812345678, email a@b.com
-Redacted: My phone number is [[PHONE_1]], email [[EMAIL_1]]
-Restored: My phone number is 13812345678, email a@b.com
-
->>> Decree: /privacy status
-[Privacy Redaction]
-Current mode : Standard mode (standard)
-Session ID : 7d2f5e91
-Enabled rules : 34 / 41
-Active placeholders : 2
-Mapping capacity : 2 / 2000
-TTL : 86400 seconds
-LRU evictions : 0
-TTL evictions : 0
-Sanitize calls: 3
-Restore calls: 3
-
->>> Decree: /privacy rules
-[Privacy Redaction Rule List] 41 rules in total
-[Standard + Strict]
-[✓] phone_cn Mainland China mobile number (standard,strict)
-[✓] id_card_cn Mainland China ID card number (standard,strict)
+>>>降旨：/privacy rules
+[隐私脱敏规则清单] 共 41 条
+【标准+严格】
+[✓] phone_cn 中国大陆手机号 (standard,strict)
+[✓] id_card_cn 中国大陆身份证号 (standard,strict)
 [✓] jwt JWT Token (standard,strict)
 ...
-[Strict only]
-[✓] name_cn Chinese name (strict)
-[✓] address_cn Chinese detailed address (strict)
+【仅严格】
+[✓] name_cn 中文姓名 (strict)
+[✓] address_cn 中文详细地址 (strict)
 ...
-Usage:
-/privacy rule-off <name> disable a rule
-/privacy rule-on <name> re-enable a rule
+用法：
+/privacy rule-off <name> 禁用某条规则
+/privacy rule-on <name> 重新启用
 ```
 
-### Test Screenshots
-
+### 测试实例
 <div align="center">
-Privacy protection test screen -- 01
+终端隐私保护测试--01
 </div>
 
 <p align="center">
-  <img src="image/privary01.jpg" alt="Privacy protection test screen" width="800" />
+  <img src="image/privary01.jpg" alt="隐私保护测试界面" width="800" />
 </p>
 
 <div align="center">
-Privacy protection test screen -- 02
+终端隐私保护测试--02
 </div>
 
 <p align="center">
-  <img src="image/privary02.jpg" alt="Privacy protection test screen" width="800" />
+  <img src="image/privary02.jpg" alt="隐私保护测试界面" width="800" />
 </p>
 
-# Data Access (Core)
+<div align="center">
+桌面版开启与设置隐私功能--01
+</div>
 
-Baize connects to enterprise data analysis software through **MCP (Model Context Protocol)**. The main program requires no modification—just register the server in `MCP/mcp_config.json`.
+<p align="center">
+  <img src="image/privary03.jpg" alt="桌面版开启与设置隐私功能" width="800" />
+</p>
 
-## SPSS Integration
 
-### Prerequisites
+# ❓ 常见问题
+- Q：终端我不会使用怎么办？
+A：可以到微软商城下载桌面版进行使用，搜索Baize Agent下载获取即可
 
-- IBM SPSS Statistics installed locally (versions 20–31; Windows recommended)
-- SPSS licensed and able to start normally
+- Q：密钥应该填在哪里？
+A：~/.baize/.env，不是项目根目录的 .env。
 
-### Configuration Steps
+- Q：换了后端要重装吗？
+A：不用。改 ~/.baize/config.toml 里的 active_provider 即可。
 
-1. **Find the SPSS installation directory**: The default path is usually `C:\Program Files\IBM\SPSS Statistics\` followed by the version number (e.g. `31`).
+- Q：本地 Ollama 需要填密钥吗？
+A：不需要。选 active_provider = "ollama" 即可，env_key 留空。
 
-2. **Set the environment variable** (in `.env` or system environment variables):
+- Q：如何切换工作目录？
+A：在对话中直接说"切换到 /path/to/project"，白泽会调用 set_workspace 工具。
 
-```text
-SPSS_INSTALL_PATH=C:\Program Files\IBM\SPSS Statistics\31
-```
+- Q：上下文太长会怎样？
+A：白泽会自动两级压缩：先截断旧工具结果，再请求 LLM 生成摘要。也可手动 /compact。
 
-3. **Verify status**:
+- Q：会误删我的文件吗？
+A：默认命令白名单会拦截 rm -rf / 等危险操作；写文件前会显示 Diff 并请求确认。
 
-```bash
-spss-studio-mcp status
-```
+- Q：如何让白泽连接 SPSS？
+A：1、安装`pip install -r requirements-data.txt`；2、设置环境变量`SPSS_INSTALL_PATH`指向 SPSS 安装目录；3、在`MCP/mcp_config.json`里启用spss server。详见"数据接入（SPSS / SQL）"章节。
 
-Expected output:
+- Q：`SPSS batch: NOT FOUND`怎么办？
+A：这表示没找到SPSS引擎。检查`SPSS_INSTALL_PATH`是否正确指向包含`stats.exe`的目录；若你只是处理`.sav`文件，也可以忽略此警告（会降级为文件模式）。
 
-```text
-=== SPSS MCP Capability Status ===
-pyreadstat : OK v1.3.6
-pandas     : OK v3.0.2
-SPSS batch : OK
-```
+- Q：连接 SQL 数据库需要装什么额外的东西？
+A：Python 层装`atengk-mcp-server-rdbms`（`pip install` 自动完成）。**SQL Server 用户还需在系统层安装 Microsoft ODBC Driver 18**，这个不能用 pip 装。
 
-4. **Register it in `MCP/mcp_config.json`**:
+- Q：白泽会误删我的数据库数据吗？
+A：不会。SQL MCP 默认只允许 SELECT，AST 语法树级拦截所有写操作。仍强烈建议为白泽单独创建**只读数据库账号**做双保险。
 
-```json
-{
-  "mcpServers": [
-    {
-      "name": "spss",
-      "command": "spss-studio-mcp",
-      "args": ["serve", "--transport", "stdio"],
-      "env": {
-        "SPSS_INSTALL_PATH": "C:\\Program Files\\IBM\\SPSS Statistics\\31"
-      },
-      "enabled": true
-    }
-  ]
-}
-```
-
-### If `SPSS batch: NOT FOUND`
-
-This means `spss-studio-mcp` did not find the SPSS engine, but `pyreadstat` + `pandas` are working. In this case, it enters **file mode**:
-
-- Can read `.sav`, inspect metadata, preview data, and convert CSV ↔ SAV
-- Cannot run statistics (t-test, regression, ANOVA, etc.)
-
-Solution: Set `SPSS_INSTALL_PATH` correctly in `MCP/mcp_config.json`, or accept file-mode degradation.
-
-## SQL Integration
-
-### Supported Databases
-
-PostgreSQL, MySQL, MariaDB, SQL Server, Oracle, Dameng, Kingbase, TiDB, OceanBase, etc. (based on SQLAlchemy 2.0 drivers).
-
-### Configuration Steps
-
-1. **Prepare a read-only database account** (strongly recommended):
-
-```sql
-CREATE USER baize_ro WITH PASSWORD 'xxx';
-GRANT SELECT ON ALL TABLES IN SCHEMA public TO baize_ro;
-```
-
-2. **Prepare the connection string**:
-
-- PostgreSQL --> `postgresql+psycopg://user:pwd@host:5432/db`
-- MySQL --> `mysql+pymysql://user:pwd@host:3306/db`
-- SQL Server --> `mssql+pyodbc://user:pwd@host:1433/db?driver=ODBC+Driver+18+for+SQL+Server`
-- Oracle --> `oracle+oracledb://user:pwd@host:1521/?service_name=ORCL`
-
-3. **Register it in `MCP/mcp_config.json`**:
-
-```json
-{
-  "mcpServers": [
-    {
-      "name": "sql",
-      "command": "atengk-mcp-server-rdbms",
-      "args": ["--transport", "stdio"],
-      "env": {
-        "DATABASE_URL": "postgresql+psycopg://baize_ro:pwd@localhost:5432/prod"
-      },
-      "enabled": true
-    }
-  ]
-}
-```
-
-### Built-in Security Guardrails
-
-`atengk-mcp-server-rdbms` provides multiple layers of protection:
-
-- **AST-level SELECT guard**: Uses `sqlglot` to parse the syntax tree and physically block write operations such as `DELETE/UPDATE/DROP/TRUNCATE`.
-- **Automatic LIMIT injection**: Queries without a specified row count are forced to append `LIMIT 100` to prevent full-table pulls from causing memory exhaustion.
-- **Read-only by default**: Write operations must be explicitly authorized via `--allow-dml` / `--allow-ddl`.
-- **SQL injection interception**: Rejects malicious statements constructed by string concatenation at the AST layer.
-
-### Configure Multiple Databases at Once
-
-If you want to connect to multiple databases simultaneously, register multiple servers:
-
-```json
-{
-  "mcpServers": [
-    {
-      "name": "sql_prod",
-      "command": "atengk-mcp-server-rdbms",
-      "args": ["--transport", "stdio"],
-      "env": { "DATABASE_URL": "postgresql+psycopg://ro:pwd@prod:5432/db" },
-      "enabled": true
-    },
-    {
-      "name": "sql_warehouse",
-      "command": "atengk-mcp-server-rdbms",
-      "args": ["--transport", "stdio"],
-      "env": { "DATABASE_URL": "mysql+pymysql://ro:pwd@dw:3306/analytics" },
-      "enabled": true
-    }
-  ]
-}
-```
-
-Baize will automatically merge all their tools into `MATERTOOLS`, and the LLM will select the appropriate one based on the task.
-
-# Directory Structure
-
-```
-    baize-agent/
-    ├── pyproject.toml              # Packaging configuration
-    ├── requirements-data.txt       # Data access dependencies (optional)
-    ├── requirements-data           # Access dependencies
-    ├── README.md
-    ├── tests/                      # Tests (not shipped with the package)
-    |   ├── __init__.py
-    |   ├── test_history.py
-    |   └── test_skill_loader.py
-    ├── .env.example                # Environment variable example
-    ├── .gitignore
-    └── agent/                      # Main package
-        ├── logo_*                  # Login screen logo
-        ├── LOGO和启动交互界面       # Login screen logo image
-        ├── __init__.py             # Version
-        ├── Baize.py                # Main program and Agent Loop
-        ├── config.py               # Multi-backend configuration loading
-        ├── ui_theme.py             # CLI rendering theme
-        ├── utils.py                # General utilities
-        ├── logo.txt
-        ├── skills/                 # Built-in skills
-        ├── subagent/               # Built-in subagents
-        ├── core/                   # Core logic (side-effect free, unit-testable)
-        |   ├── __init__.py
-        |   ├── history.py          # Session history cleaning / token estimation / compression
-        |   └── privacy.py          # Privacy redaction: PII detection / placeholder replacement / reversible restore
-        ├── hooks/                  # Built-in hooks
-        └── MCP/                    # MCP client and configuration
-            ├── __init__.py
-            ├── mcp_client.py       # MCP client
-            └── mcp_config.json     # MCP configuration
-```
+- Q：SPSS 分析结果里的数据会不会泄露给 LLM？
+A：如果开启了隐私脱敏（`/privacy on`），工具返回结果在发往 LLM 前会自动脱敏手机号、邮箱、身份证等 PII。**但建议同时用只读数据库账号 + 数据采样**（只查必要字段）来降低风险。
 
-# Environment Variables Reference
+- Q：为什么加了 SPSS/SQL 后，白泽每次对话都变慢了、token 也变多了？
+A：因为 MCP server 暴露的工具定义会跟着每一轮对话发给 LLM。SPSS 有 60+ 工具，约增加 6000–12000 token 固定开销。如果常用工作流不涉及 SPSS，可以把它的`enabled`设为`false`，需要时再打开。
 
-- Variable: `DEEPSEEK_API_KEY` — Description: DeepSeek API key — Default: — (secret)
-- Variable: `DEEPSEEK_BASE_URL` — Description: DeepSeek endpoint URL — Default: `https://api.deepseek.com`
-- Variable: `OPENAI_API_KEY` — Description: OpenAI-compatible API key — Default: — (secret)
-- Variable: `OPENAI_BASE_URL` — Description: OpenAI-compatible endpoint URL — Default: `https://api.openai.com/v1`
-- Variable: `OLLAMA_BASE_URL` — Description: Ollama service URL — Default: `http://localhost:11434`
 
-**Write the above variables to `~/.baize/.env`; no shell configuration file changes are needed.**
 
-- Data analysis variable: `SPSS_INSTALL_PATH` — Description: IBM SPSS Statistics installation directory — Default: — (falls back to file mode if unset)
-- Data analysis variable: `DATABASE_URL` — Description: Database connection string for SQL MCP — Default: — (read by the MCP server)
+# 🤝 贡献
+欢迎提交 Issue 和 PR。建议先阅读CONTRIBUTOR.md中的内容再提交PR。
 
-**Write the above variables to `MCP/mcp_config.json`.**
-
-# Development
-
-## Running Tests
-
-This project uses pytest. Before development, install the package in editable mode with development dependencies:
-```
-    pip install -e ".[dev]"
-```
-
-Run all tests:
-```
-    python -m pytest tests/ -v
-```
-
-Run a single file:
-```
-    python -m pytest tests/test_history.py -v
-```
-
-## Code Structure Conventions
-
-- `agent/`: The main package shipped with the package. All runtime logic and resources (skills, subagent, hooks, MCP) live here.
-- `agent/core/`: Pure logic modules with no external side effects. **They must be independently testable.** Add new logic of this kind here and include tests.
-- `tests/`: Corresponds one-to-one with source files under `agent/`, named `test_<module>.py`.
-- Any function with external dependencies (network, disk, global state) should inject dependencies through parameters so they can be replaced in tests.
-
-# FAQ
-
-- Q: Where should I put the API key?
-
-A: In `~/.baize/.env`, not the `.env` in the project root.
-
-- Q: Do I need to reinstall after changing the backend?
-
-A: No. Just change `active_provider` in `~/.baize/config.toml`.
-
-- Q: Does local Ollama require an API key?
-
-A: No. Set `active_provider = "ollama"` and leave `env_key` empty.
-
-- Q: How do I switch the working directory?
-
-A: In the conversation, simply say "switch to /path/to/project", and Baize will call the `set_workspace` tool.
-
-- Q: What happens if the context gets too long?
-
-A: Baize automatically performs two-level compression: first truncating old tool results, then requesting an LLM summary. You can also manually use `/compact`.
-
-- Q: Will it accidentally delete my files?
-
-A: The default command allowlist blocks dangerous operations such as `rm -rf /`; before writing files, it shows a diff and asks for confirmation.
-
-- Q: How do I connect Baize to SPSS?
-
-A: 1. Install `pip install -r requirements-data.txt`; 2. Set the `SPSS_INSTALL_PATH` environment variable to point to the SPSS installation directory; 3. Enable the `spss` server in `MCP/mcp_config.json`. See the "Data Access (SPSS / SQL)" section for details.
-
-- Q: What should I do about `SPSS batch: NOT FOUND`?
-
-A: This means the SPSS engine was not found. Check whether `SPSS_INSTALL_PATH` correctly points to the directory containing `stats.exe`; if you only process `.sav` files, you can ignore this warning (it will fall back to file mode).
-
-- Q: What extra things do I need to install to connect to a SQL database?
-
-A: Install `atengk-mcp-server-rdbms` at the Python layer (`pip install` handles it). **SQL Server users also need to install Microsoft ODBC Driver 18 at the system level**, which cannot be installed via pip.
-
-- Q: Will Baize accidentally delete my database data?
-
-A: No. SQL MCP only allows SELECT by default and blocks all write operations at the AST syntax-tree level. It is still strongly recommended to create a **read-only database account** for Baize as a second safeguard.
-
-- Q: Will data in SPSS analysis results leak to the LLM?
-
-A: If privacy redaction is enabled (`/privacy on`), tool results are automatically redacted for phone numbers, emails, ID cards, and other PII before being sent to the LLM. **However, it is recommended to also use a read-only database account + data sampling** (query only necessary fields) to reduce risk.
-
-- Q: Why does Baize become slower and use more tokens in every conversation after adding SPSS/SQL?
-
-A: Because the tool definitions exposed by MCP servers are sent to the LLM with every conversation turn. SPSS has 60+ tools, adding a fixed overhead of about 6,000–12,000 tokens. If your common workflow does not involve SPSS, you can set its `enabled` to `false` and turn it on when needed.
-
-# Contributing
-
-Issues and PRs are welcome. Please read `CONTRIBUTOR.md` before submitting a PR.
-
-**Thank you to every contributor who submits a PR.**
-
-- GitHub Contributors:
+**Thank you for every Contributor to Submit PR**
+- Github Contributor：
 [@wangyipeng0724](https://github.com/wangyipeng0724)
 
 [![Contributors](https://contrib.rocks/image?repo=Xu123-Bob/Baize&v=2)](https://github.com/Xu123-Bob/Baize/graphs/contributors)
 
-# License
 
+
+# 许可证
 MIT License
 
-# Acknowledgements
 
-- This project is hosted on AtomGit in China: https://atomgit.com/Com_Xu/Baize
-- Thanks to AtomGit for including this project in the G-star incubation program.
-- Thanks to PR contributors, Douyin followers, and students who follow me.
-- Inspired by excellent AI coding tools such as Claude Code and Codex.
-- Built on DeepSeek, OpenAI SDK, and MCP.
-- Thanks to all developers walking the Vibe Coding path together.
+# 致谢
+- 本项目在国内AtomGit托管，项目链接：https://atomgit.com/Com_Xu/Baize
+- 感谢AtomGit将本项目已纳入G-star孵化项目
+- 感谢PR的贡献者、抖音的粉丝、关注我的学生们
+- 灵感来自 Claude Code、Codex 等优秀 AI Coding 工具
+- 基于 DeepSeek、OpenAI SDK、MCP 构建
+- 感谢所有在 Vibe Coding 路上同行的开发者
 
-# ☕ Sponsor
 
-If Baize is useful to you, you are welcome to sponsor and support it. Independent development takes a lot of time. Sponsorship will not change the product update schedule. Thank you for your support!
 
+# ☕ 赞助支持
+如果白泽对你有用，欢迎赞助打赏。独立开发也花费很多时间，赞助不会改变产品更新的排期，谢谢支持！
 <p align="center">
-  <img src="image/support.jpg" alt="WeChat QR code" width="200" />
+  <img src="image/support.jpg" alt="微信二维码" width="200" />
 </p>
 
-# Contact Me
 
-- If you are interested in Baize or want to participate in open-source collaboration, you can contact me through the following channels.
-- **I am currently looking for job opportunities. I have experience in market research and user research, and I also have some understanding of Agents. If my abilities match your needs, I hope to work with you (target roles: AI Product Operations / User Research / Market Research).**
 
-<p align="center">
-  <img src="image/weixin.jpg" alt="WeChat QR code" width="200" />
-</p>
-
-<p align="center">Scan the WeChat QR code and note "Baize open-source collaboration" or "corporate recruitment".</p>
+# 联系我
+- **如果你对白泽感兴趣，或者想参与开源合作，可以通过以下方式联系我**
+- **目前，本人在求职状态，如果我的能力符合您的需求，也希望与您共事**
 
 <p align="center">
-  <img src="image/抖音.png" alt="Douyin QR code" width="200" />
+  <img src="image/weixin.jpg" alt="微信二维码" width="200" />
 </p>
 
-<p align="center">Scan the Douyin QR code to follow.</p>
+<p align="center">微信扫码，请注明Baize开源合作或者企业招聘</p>
+
+<p align="center">
+  <img src="image/抖音.png" alt="抖音二维码" width="200" />
+</p>
+
+<p align="center">抖音扫码关注</p>

@@ -4,7 +4,7 @@
 
 # 白澤 Baize
 
-**知るところは尽く語り、秘密は固く守る**
+**知ることはすべて語り、秘密は固く守る**
 
 <p align="center">
   <a href="https://atomgit.com/Com_Xu/Baize">
@@ -33,7 +33,7 @@
     <img src="https://img.shields.io/badge/Python-3.10%2B-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python 3.10+">
   </a>
   <a href="image/抖音.png">
-    <img src="https://img.shields.io/badge/抖音-扫码关注-FE2C55?style=flat-square&logo=douyin&logoColor=white" alt="抖音">
+    <img src="https://img.shields.io/badge/Douyin-スキャンしてフォロー-FE2C55?style=flat-square&logo=douyin&logoColor=white" alt="Douyin">
   </a>
 </p>
 
@@ -51,61 +51,45 @@
 
 ----------
 
-中国の神獣をモチーフにした、Vibe Coding とデータ分析のためのセキュリティアシスタント。
+中国の神獣をモチーフにした VibeCoding 向けセキュリティアシスタント。
 
-**オープンソースの Coding Agent CLI。強力なプライバシー保護と多言語インタラクションを備え、複数バックエンド（DeepSeek / OpenAI 互換 / 智譜 / 通義 / Kimi / ローカル Ollama）をサポートします。ツール呼び出し、スキル読み込み、サブエージェント委任、コンテキスト圧縮、セキュアサンドボックスなどの完全な機能を提供します。**
+**オープンソースの Coding Agent。強力なプライバシー保護と多言語インタラクションを備え、複数バックエンド（DeepSeek / OpenAI 互換 / 智譜 / 通義 / Kimi / ローカル Ollama）をサポートします。ツール呼び出し、スキル読み込み、サブエージェント委任、コンテキスト圧縮、安全サンドボックスなどの機能を備えています。**
 
-**Docker搭載版が追加され、リリースにZipファイルが含まれています。**
-
-本プロジェクトは、北京2026年AI青年ハッカソン大会で実際に使用され、実戦検証が行われました。
+**現在、製品は Microsoft Store に掲載されています。**
 
 ----------
 
-# コア優位性
+# 端末側プライバシー保護
+- **双方向可逆プライバシー保護**：機密情報は LLM に送信される前にプレースホルダーへ置換され、応答後に自動復元されます。ユーザーには透過的で、履歴・ツール引数・最終回答は原文のまま表示されますが、LLM が見るのは `«PZ_PHONE_a3f8b2c1d4e5f6a7»` のような**ランダムで推測不可能なプレースホルダー**だけです。
+- **ディスク書き込み時の全面マスキング**：セッションファイル、圧縮トランスクリプト、監査ログは書き込み前に自動マスキングされます（デフォルト有効）。ディスク上に平文 PII は残りません。
+- **インジェクション耐性**：プレースホルダーは 64 ビット暗号学的ランダムトークンを使用し、列挙・偽造・リプレイできません。セッション切替後、古いプレースホルダーは即座に無効になります。
+- **複数の有効化方法**：コマンドラインで自然言語を入力するか、より正確な `/privacy` コマンドを使用できます。
+- **エージェントのローカル化**：リモートデータベースはなく、完全にローカルで動作し、ユーザー情報を収集しません。
 
-## プライバシー保護
-
-- **双方向可逆プライバシー保護**：機密情報は LLM に送信される前にプレースホルダーへ置換され、応答を受け取った後に自動で復元されます。この処理はユーザーに意識させません。ユーザーが見る履歴、ツール引数、最終回答は常に原文であり、LLM が見るのは `«PZ_PHONE_a3f8b2c1d4e5f6a7»` のような**ランダムで推測不可能なプレースホルダー**です。
-- **ディスク書き込み時の全面脱敏**：セッションファイル、圧縮トランスクリプト、監査ログは書き込み前に自動で脱敏されます（デフォルト有効）。ディスク上に平文 PII は残りません。
-- **インジェクション耐性**：プレースホルダーには 64 ビット暗号学的ランダムトークンを使用し、列挙・偽造・リプレイができません。セッション切り替え後、古いプレースホルダーは即座に無効になります。
-- **複数のプライバシー保護有効化方法**：CLI で自然言語入力により有効化できるほか、より正確な `/privacy` コマンドも使用できます。
-- **ローカルファーストの agent**：本製品はリモートデータベースを持たず、完全にローカルで動作します。ユーザー情報を収集しません。
-
-# 機能
-
-- **マルチバックエンド対応**：DeepSeek、任意の OpenAI 互換インターフェース（GLM / Qwen / Kimi / OpenAI）、ローカル Ollama。設定一つで切り替え可能。
-
-- **ゼロ設定起動**：初回実行時に設定ファイルを自動生成。ユーザーは一度だけ API キーを入力すればよい。
-
-- **プライバシー脱敏**：LLM に送信する前に **30+ 種類**の機密情報（電話番号、メール、身分証、パスポート、銀行カード、国際番号、API Key、JWT、データベース接続文字列、MAC アドレスなど）を自動識別して脱敏し、応答後に自動復元します。**ディスク書き込み時にも同様に脱敏**し、ディスクに平文を残しません。標準 / 厳格の 2 モードをサポートし、自然言語または `/privacy` コマンドで切り替えられます。
-
-- **多言語インタラクション**：中国語 / 英語 / 日本語 / 韓国語 / スペイン語 / フランス語 / ドイツ語 / ロシア語 / アラビア語の 9 言語を自由に切り替え可能。`English` と言うか `/lang ja` を使えば、AI はセッション全体で対応言語で思考し応答します。
-
+# 特徴
+- **複数バックエンド対応**：DeepSeek、任意の OpenAI 互換 API（GLM / Qwen / Kimi / OpenAI）、ローカル Ollama をワンクリックで切替。
+- **ゼロ設定起動**：初回実行時に設定ファイルを自動生成。ユーザーはキーを一度入力するだけ。
+- **プライバシーマスキング**：LLM 送信前に **30+ 種類**の機密情報（電話番号、メール、身分証、パスポート、銀行カード、国際番号、API Key、JWT、DB 接続文字列、MAC アドレスなど）を自動識別・マスキングし、応答後に復元。**ディスク書き込み時も同様にマスキング**し、平文を残しません。標準 / 厳格の 2 モードを自然言語または `/privacy` で切替可能。
+- **多言語インタラクション**：中/英/日/韓/西/仏/独/露/アラビア語の 9 言語。`English` や `/lang ja` と言うだけで、AI はその言語で思考・応答します。
 - **完全なツールチェーン**：bash 実行、ファイル読み書き編集、glob/grep 検索、Web 検索・取得、バックグラウンドタスク、タスク・ToDo 管理。
-
-- **スキルシステム（Skills）**：必要に応じてドメイン知識（`SKILL.md`）を読み込み、特定シーンで AI をより専門的にします。
-
-- **サブエージェント（Subagents）**：複雑なタスクを独立コンテキストのサブエージェントに委任し、メインセッションの汚染を防ぎます。
-
+- **スキルシステム（Skills）**：必要に応じて領域知識（SKILL.md）を読み込み、特定シーンで AI をより専門的にします。
+- **サブエージェント（Subagents）**：複雑なタスクを独立コンテキストのサブエージェントへ委任し、メインセッションの汚染を回避。
 - **フック（Hooks）**：Python または Shell フック。ツール呼び出し前後のインターセプト、監査ログ、自動フォーマット、テストゲートをサポート。
+- **MCP プロトコル**：Model Context Protocol 経由で外部ツールサーバー（GitHub、Filesystem など）に接続。
+- **コンテキスト圧縮**：2 段階圧縮（ツール結果の切り詰め + LLM 要約）で超長会話をサポート。
+- **安全サンドボックス**：コマンドホワイトリスト、パス脱出検出、危険コマンド遮断、機密ファイル保護、スクリプトインジェクション遮断。
+- **黒金テーマ端末**：中国語幅に自動適応、コードハイライト、Diff 着色、思考折りたたみ。
+- **デスクトップ版を直接ダウンロード**：Baize Agent デスクトップ版は Microsoft Store に掲載され、直接ダウンロード可能。
 
-- **MCP プロトコル**：Model Context Protocol を通じて外部ツールサーバー（GitHub、Filesystem など）に接続。
+# 製品紹介
+静的サイト：https://baize-agent-website.pages.dev/
 
-- **コンテキスト圧縮**：2 段階圧縮（ツール結果の切り詰め + LLM 要約）により、超長い会話をサポート。
-
-- **セキュアサンドボックス**：コマンド許可リスト、パス脱出検出、危険コマンド遮断、機密ファイル保護、スクリプトインジェクション遮断。
-
-- **黒金テーマ CLI**：中国語幅の自動調整、コードハイライト、Diff 着色、思考の折りたたみ。
-
-- **オンラインで展開可能**：Dockerのデプロイバージョンを公開し、クラウドサーバーを委託することで、パブリックネットワークでの展開を実現できます。
-
-# 商品紹介  
-静的ウェブサイト：https://baize-agent-website.pages.dev/
+# インストール・設定・拡張ガイド
+<a href="Baize-Installation-Configuration-and-Extension-Guide.ja.md">インストール・設定・拡張ガイド</a>
 
 # 白澤 CLI 画面
-
 <div align="center">
-白澤 CLI 起動画面
+白澤 ターミナル起動画面
 </div>
 
 <p align="center">
@@ -113,7 +97,7 @@
 </p>
 
 <div align="center">
-白澤 CLI 実行画面 -- 01
+白澤 ターミナル実行画面 -- 01
 </div>
 
 <p align="center">
@@ -121,286 +105,59 @@
 </p>
 
 <div align="center">
-白澤 CLI 実行画面 -- 02
+白澤 ターミナル実行画面 -- 02
 </div>
 
 <p align="center">
   <img src="image/clipage03.jpg" alt="白澤 CLI 実行画面" width="800" />
 </p>
 
-# インストール
-
-## 前提条件
-
-- Python 3.10+（`tomllib` が必要。3.11+ では標準搭載、3.10 では `tomli` をインストール）
-- pip
-
-## ソースからインストール
-
-### ダウンロード方法は 2 つ
-
-1. `pip install https://github.com/Xu123-Bob/Baize.git`
-
-    bash -- Win+R を押して `cmd` を入力し、次を実行：
-
-    baize
-
-2. リポジトリページで `<> Code` --> `Download ZIP` をクリック。
-
-(1) 解凍後、ディレクトリに移動：
-
-    bash -- Win+R を押して cmd を入力
-
-    cd 解凍後のディレクトリ
-
-    pip install -r requirements.txt
-
-    python -m Baize
-
-インストール後、Win+R を押して `cmd` を入力し、CLI を開いて `baize` と入力すれば実行できます。
-
-(2) ZIP をダウンロードしてローカルインストールする場合、解凍後にディレクトリへ移動して実行：
-
-    bash -- Win+R を押して cmd を入力
-
-    pip install .
-
-インストール後、Win+R を押して `cmd` を入力し、CLI を開いて `baize` と入力すれば実行できます。
-
-### オプション：データ接続依存関係をインストール（データ分析に重要）
-
-白澤に SPSS や SQL データベースを操作させたい場合は、追加依存関係をインストールします：
-
-```bash
-pip install -r requirements-data.txt
-```
-
-`requirements-data.txt` には以下が含まれます：
-
-- `spss-studio-mcp`：SPSS 統計分析 MCP server（ローカルに IBM SPSS Statistics がインストール済みである必要あり）
-- `atengk-mcp-server-rdbms`：汎用リレーショナルデータベース MCP server（PostgreSQL / MySQL / SQL Server / Oracle / 達夢など）
-- `pyodbc`：SQL Server に必要な ODBC Python バインディング
-
-または、プロジェクトを `pyproject.toml` でインストールしている場合、extras も使用できます：
-
-```bash
-pip install -e ".[data]"          # データ接続依存関係をすべてインストール
-pip install -e ".[spss]"          # SPSS のみ
-pip install -e ".[sql]"           # 汎用 SQL のみ
-pip install -e ".[sql-mssql]"     # SQL Server 専用（pyodbc を含む）
-```
-
-- **⚠️ SQL Server ユーザー注意：`pyodbc` は Python バインディングのみです。システム側に Microsoft ODBC Driver 18 for SQL Server もインストールする必要があります。**
-- **⚠️ SPSS ユーザー注意：`spss-studio-mcp` は MCP ブリッジ層のみです。ローカルに IBM SPSS Statistics（バージョン 20–31）がインストールされ、ライセンス認証済みである必要があり、環境変数 `SPSS_INSTALL_PATH` を SPSS インストールディレクトリに設定する必要があります。SPSS エンジンによる完全な分析機能は主に Windows でサポートされます。Linux/macOS では「ファイルモード」に降格できます（`.sav` ファイルの読み取り、メタデータ確認、データプレビューは可能ですが、統計分析はできません）。**
-
-### オプション：オンラインデプロイ
-1、Dockerイメージの導入
-- Docker Desktop（Windows / macOS）または Docker Engine（Docker CE）をダウンロード --- Linuxサーバー用
-- ダウンロードURL：https://docs.docker.com/get-started/get-docker/
-- Linuxでのクイックインストールには汎用スクリプトを使用できます：
-```bash
-curl -fsSL https://get.docker.com | sh
-sudo systemctl start docker
-sudo systemctl enable docker
-```
-- 具体的な使用方法は、AIのガイドのもとで完了できます
-
-2、デプロイ原則
-- 最小限の侵襲的改修により、ローカルCLIとWeb環境の物理的隔離を実現
-- CLIとWebのAPI Key、チャット履歴を完全に分離するため、`config.py` に `BAIZE_HOME` 環境変数を導入しました
-- ローカルDockerコンテナ化とフルスタック開発。バックエンドはFastAPIフレームワークを採用。セッション状態は `asyncio.to_thread` により同期の `agent_loop` をバックグラウンドスレッドに入れ、セキュリティ認証はREST APIとWebSocketを採用
-- Dockerベースイメージの取得が遅い場合は、`docker.m.daocloud.io` に置き換え可能
-- `docker-compose.yml` を介して `baize-config`、`baize-workspace`、`baize-sessions`、`baize-logs` の4つのデータボリュームをマウントし、データ永続化を実現
-- 推奨サーバー構成：2コア4GB以上（2コア2GBはぎりぎりのバランスで、Agentが複雑なタスクを実行するとOOMになりやすい）
-
-3、部署展示
 <div align="center">
-白澤 Web 起動画面 
+白澤 デスクトップ版起動画面 -- 01
 </div>
 
 <p align="center">
-  <img src="image/baize-docker-可部署云端服务器.jpg" alt="白泽 web 启动界面" width="800" />
+  <img src="image/clipage05.jpg" alt="デスクトップ版 起動画面" width="800" />
 </p>
 
-# クイックスタート
+<div align="center">
+白澤 デスクトップ版実行画面 -- 01
+</div>
 
-## LLM API に接続して実行
+<p align="center">
+  <img src="image/clipage04.jpg" alt="デスクトップ版 実行画面" width="800" />
+</p>
 
-1. 初回実行
+<div align="center">
+白澤 デスクトップ版実行画面 -- 02
+</div>
 
-```bash
-baize
-```
+<p align="center">
+  <img src="image/clipage06.jpg" alt="デスクトップ版 実行画面" width="800" />
+</p>
 
-初回実行時、白澤は 2 つの設定ファイルを自動生成します：
+# 多言語インタラクション（ターミナル）
+白澤は**9 言語**をサポートします：中文、English、日本語、한국어、Español、Français、deutsch、русский、العربية。
 
-```
-~/.baize/config.toml   # バックエンド設定（DeepSeek / OpenAI / Ollama を選択）
+切替方法は 2 つあります。
 
-~/.baize/.env          # キーファイル
-```
-
-Windows のパスは `C:\Users\ユーザー名\.baize\` です。
-
-**2. バックエンドを選択**
-
-`~/.baize/config.toml` を開き、**active_provider** を変更します（必ず変更）：
-
-```toml
-# 白澤設定ファイル
-# active_provider を変更してバックエンドを切り替え
-# 選択可能値："deepseek" / "qwen" / "kimi" / "glm" / "openai" / "ollama"
-
-active_provider = "deepseek"
-
-[model_providers.deepseek]
-name = "DeepSeek"
-base_url = "https://api.deepseek.com"
-env_key = "DEEPSEEK_API_KEY"
-model = "deepseek-flash"
-
-[model_providers.qwen]
-name = "Qwen"
-base_url = "https://dashscope.aliyuncs.com/compatible-mode/v1"
-env_key = "DASHSCOPE_API_KEY"
-model = "qwen-plus"
-
-[model_providers.kimi]
-name = "Kimi"
-base_url = "https://api.moonshot.cn/v1"
-env_key = "MOONSHOT_API_KEY"
-model = "kimi-k2.7-code"
-
-[model_providers.glm]
-name = "GLM"
-base_url = "https://open.bigmodel.cn/api/paas/v4"
-env_key = "ZHIPUAI_API_KEY"
-model = "glm-4-plus"
-
-[model_providers.openai]
-name = "OpenAI"
-base_url = "https://api.openai.com/v1"
-env_key = "OPENAI_API_KEY"
-model = "gpt-4o"
-
-[model_providers.ollama]
-name = "Ollama (ローカル)"
-base_url = "http://localhost:11434/v1"
-env_key = ""
-model = "qwen2.5:7b"
-```
-
-**3. キーを入力**
-
-`~/.baize/.env` を編集します。**使用する LLM がある場合、その行の先頭の `#` を削除し、他の LLM の先頭に `#` を追加して他の LLM API 出力をロックします。API Key を入力したら必ず保存してください。保存後にのみ有効になります**：
-
-```env
-# ============================================================
-# 白澤キーファイル
-# ============================================================
-# 使用するバックエンドのキーだけを入力し、他はコメントのままにします。
-# 変数名は config.toml の env_key フィールドと一致させる必要があります。
-#
-# 場所：
-#   Linux / macOS: ~/.baize/.env
-#   Windows:       C:\Users\ユーザー名\.baize\.env
-# ============================================================
-
-# ---------- DeepSeek（デフォルトバックエンド） ----------
-# 取得先：https://platform.deepseek.com/api_keys
-DEEPSEEK_API_KEY=
-
-# ---------- OpenAI または任意の OpenAI 互換インターフェース（オプション） ----------
-# Groq、通義、Moonshot、智譜、OpenAI などに適用
-# 注意：base_url は config.toml の [model_providers.xxx] で設定し、ここでは設定しません
-# OPENAI_API_KEY=
-
-# ---------- 通義千問（オプション） ----------
-# 取得先：https://dashscope.console.aliyun.com/
-# DASHSCOPE_API_KEY=
-
-# ---------- Kimi / Moonshot（オプション） ----------
-# 取得先：https://platform.moonshot.cn/console/api-keys
-# MOONSHOT_API_KEY=
-
-# ---------- 智譜 GLM（オプション） ----------
-# 取得先：https://open.bigmodel.cn/usercenter/apikeys
-# ZHIPUAI_API_KEY=
-
-# ---------- カスタムゲートウェイ（オプション） ----------
-# CUSTOM_API_KEY=
-
-# ---------- Ollama（ローカルモデル、キー不要） ----------
-# Ollama が localhost:11434 で動作していれば、ここでの設定は不要です
-```
-
-4. 再起動
-
-```bash
-baize
-```
-
-黒金のロゴとウェルカムメッセージが表示されれば起動成功です。
-
-## Ollama ローカルモデル（ゼロコスト）
-
-クラウド API を使いたくない場合は、ローカル Ollama を使用します：
-
-    bash
-
-    # 1. Ollama をインストール：https://ollama.com/download
-    # 2. モデルを取得
-    ollama pull qwen2.5:7b
-
-    # 3. Ollama サービスを起動
-    ollama serve
-
-    # 4. ~/.baize/config.toml を変更
-    active_provider = "ollama"
-
-    # 5. 白澤を起動
-    baize
-
-推奨モデル：`qwen2.5:7b`（中国語に強い）、`llama3.1:8b`、`deepseek-r1:7b`。
-
-# 使用例
-
-起動後、`>>> 降旨：` プロンプトで自然言語により要件を記述します：
-
-```
->>> 降旨：Python で Douban Top250 をスクレイピングするスクリプトを書き、CSV として保存してください
-
->>> 降旨：src/ 以下のすべての Python ファイルの型エラーを確認してください
-
->>> 降旨：このリポジトリ内で requests を使っている箇所をすべて探し、httpx に変更してください
-```
-
-## 多言語インタラクション
-
-白澤は **9 言語**をサポートします：中国語、English、日本語、한국어、Español、Français、deutsch、русский、العربية。
-
-切り替え方法は 2 つあります：
-
-### 方法 1：直接話す（自動検出）
-
-白澤は入力言語を自動認識して切り替えます：
-
+## 方法 1：直接話す（自動検出）
+白澤は入力言語を自動認識して切替します：
 ```
 >>> 降旨：Hello, help me write a Python script
-[システム] 入力言語を English と検出しました。白澤は English インタラクションに切り替えました。
-（白澤は英語で応答）
+[系统] 已检测到输入语言为 English，白泽已切换为 English 交互。
+（白泽用英文回复）
 
 >>> 降旨：日本語で答えてください
-[システム] 入力言語を 日本語 と検出しました。白澤は 日本語 インタラクションに切り替えました。
-（白澤は日本語で応答）
+[系统] 已检测到输入语言为 日本語，白泽已切换为 日本語 交互。
+（白泽用日文回复）
 ```
 
-### 方法 2：手動コマンド
-
+## 方法 2：手動コマンド
 ```
->>> 降旨：/lang                # 現在の言語と利用可能リストを表示
-[システム] 現在の言語：中文 (zh)
-[システム] 利用可能な言語：
+>>> 降旨：/lang                # 查看当前语言和可用列表
+[系统] 当前语言：中文 (zh)
+[系统] 可用语言：
     zh    中文 ←
     en    English
     ja    日本語
@@ -408,273 +165,142 @@ baize
     es    Español
     fr    Français
 
->>> 降旨：/lang English        # 言語名で切り替え
->>> 降旨：/lang ja             # 言語コードで切り替え
->>> 降旨：/lang 西班牙语        # 中国語名でも可能
+>>> 降旨：/lang English        # 用语言名切换
+>>> 降旨：/lang ja             # 用语言代码切换
+>>> 降旨：/lang 西班牙语        # 中文名也可以
 ```
+**言語名 / 言語コード / 中国語名 / 原語名**の 4 通りをサポート。英語へ切替える場合、`English`、`en`、`英语`、`英文` のいずれでも可能です。
 
-**言語名 / 言語コード / 中国語名 / 原語名**の 4 種類をサポートします。たとえば英語に切り替える場合、`English`、`en`、`英语`、`英文` のいずれでも可能です。
-
-## 内蔵コマンド
-
-- `/exit`、`/quit` --> 白澤を終了
-- `/clear` --> 会話履歴、ToDo、思考記録、ツール記録をクリア
-- `/compact` --> 手動でコンテキストを圧縮（会話が長すぎる場合に使用）
-- `/commit` --> 現在のセッションを保存し Git にコミット（Git リポジトリ内の場合）
-- `/lang` --> 現在の言語を表示；`/lang en` で英語に切り替え（言語コードまたは言語名をサポート）
-- `/skills` --> 利用可能なすべてのスキルを一覧表示
-- `/skills reload` --> ユーザースキルディレクトリを再読み込み
-- `/unload` --> 現在アクティブなスキルをアンロード
-- `/show thought` --> 完全な思考記録を表示
-- `/show tool` --> ツール呼び出し記録を表示
-- `/show all` --> すべてのセッション履歴を表示
-- `/スキル名` --> 指定スキルを読み込み（曖昧一致をサポート）
-- `/privacy` --> プライバシー脱敏制御（`on / off / strict / status / rules / test / clear`）
-- `/privacy rule-off <name>` --> 特定の脱敏ルールを無効化（例：`/privacy rule-off phone_intl`）
-- `/privacy rule-on <name>` --> ルールを再度有効化
-
-## データ接続使用例
-
-SPSS / SQL を設定した後、自然言語で直接操作できます：
-
-```text
->>> 降旨：SPSS で data.sav を開き、変数リストとサンプルサイズを教えてください
-
->>> 降旨：data.sav に対して記述統計を実行し、その後線形回帰を実行してください
-
->>> 降旨：sales テーブルで先月の売上が 10 万を超える注文を検索し、顧客ごとにグループ化してください
-
->>> 降旨：SPSS の分析結果を CSV にエクスポートし、SQL で顧客マスタデータと結合してください
-```
-
-# 拡張機構
-
-白澤は 4 種類の拡張方法をサポートします。現在の作業ディレクトリに配置すれば有効になります。
-
-## スキル（Skills）
-
-`./skills/スキル名/SKILL.md` にドメイン知識を記述します。AI は複雑なタスクに遭遇したとき自発的に読み込みます。
-
-    markdown
-
-    ---
-    name: pandas-eda
-
-    description: pandas による探索的データ分析のベストプラクティス
-
-    tags: data,python
-    ---
-
-    # Pandas EDA ガイド
-
-    ## コア手順
-    1. df.info() でフィールド型と欠損を確認
-    2. df.describe() で統計記述
-    ...
-
-会話中に `/pandas-eda` で手動読み込みすることもできます。
-
-## サブエージェント（Subagents）
-
-`./subagent/ロール名/AGENT.md` に専用サブエージェントを定義します。メインエージェントは `agent` ツールでタスクを委任できます。
-
-    markdown
-
-    ---
-    name: code-reviewer
-
-    description: 厳格なコードレビュアー
-    ---
-
-    あなたはシニアコードレビュアーです。レビュー時は以下を優先してください：
-    1. 境界条件と例外処理
-    2. リソースリーク
-    3. 並行安全性
-    ...
-
-## フック（Hooks）
-
-`./hooks/` の下に `PreToolUse-*.sh`、`PostToolUse-*.sh`、`Stop-*.sh` を配置します。JSON 入力を受け取り、判断を返します：
-
-```bash
-#!/bin/bash
-# PreToolUse-guard.sh
-read -r input
-if echo "$input" | grep -q "rm -rf"; then
-  echo '{"hookSpecificOutput":{"permissionDecision":"block","permissionDecisionReason":"Deletion prohibited"}}'
-fi
-```
-
-Python フックは内蔵 API を直接呼び出せます（`Baize.py` の `hook_*` 関数を参照）。
-
-## MCP サーバー
-
-`./MCP/mcp_config.json` で外部ツールサーバーを設定します：
-
-```json
-{
-  "mcpServers": [
-    {
-      "name": "filesystem",
-      "command": "npx",
-      "args": ["-y", "@modelcontextprotocol/server-filesystem", "."],
-      "env": {},
-      "enabled": true
-    }
-  ]
-}
-```
-
-# セキュリティ設計（コア）
-
+# セキュリティ設計（核心）
 白澤はデフォルトで以下のセキュリティ機構を有効にします：
+- **コマンドホワイトリスト**：ls、cat、grep、git、python3 など一般的なコマンドのみ許可。
+- **パス脱出検出**：すべてのファイル操作を現在の作業ディレクトリと /tmp 内に制限。
+- **危険コマンド遮断**：rm -rf /、fork bomb、curl | sh、git push --force などを遮断。
+- **機密ファイル保護**：.env、.ssh/、id_rsa、*.pem などの変更を禁止。
+- **スクリプトインジェクション遮断**：python -c "os.system(...)" のようなバイパスを検出。
+- **プロセス資源制限**：Linux/macOS で CPU、メモリ、プロセス数を制限。
+- **プライバシーマスキング（双方向可逆）**：送信時に PII をランダムプレースホルダーへ置換し、受信時に復元。ディスク書き込み時は独立してマスキング。
+- **プレースホルダー注入耐性**：64 ビット暗号学的ランダムトークン + 入力側中和 + セッション分離。
+- **監査ログマスキング**：`hook_audit_log` は書き込み前にマスキング + 切り詰め + 失敗時は書き込み拒否。
+信頼済みプロジェクトで制限を緩和する場合、Baize.py の ALLOWED_COMMANDS と FORBIDDEN_PATH_PATTERNS を変更してください。
 
-- **コマンド許可リスト**：`ls`、`cat`、`grep`、`git`、`python3` などの一般的なコマンドのみ許可。
-- **パス脱出検出**：すべてのファイル操作を現在の作業ディレクトリと `/tmp` 内に制限。
-- **危険コマンド遮断**：`rm -rf /`、fork bomb、`curl | sh`、`git push --force` などのパターンを遮断。
-- **機密ファイル保護**：`.env`、`.ssh/`、`id_rsa`、`*.pem` などの変更を禁止。
-- **スクリプトインジェクション遮断**：`python -c "os.system(...)"` のようなバイパスを検出。
-- **プロセスリソース制限**：Linux/macOS で CPU、メモリ、プロセス数を制限。
-- **プライバシー脱敏（双方向可逆）**：送信時に PII をランダムプレースホルダーへ置換し、受信時に復元。ディスク書き込み時は独立して脱敏。
-- **プレースホルダーインジェクション耐性**：64 ビット暗号学的ランダムトークン + 入力側中和 + セッション分離。
-- **監査ログ脱敏**：`hook_audit_log` は書き込み前に脱敏し、切り詰め、失敗時は書き込みを拒否。
+# プライバシーマスキング（核心）
+白澤は**双方向可逆 + ディスク書き込みマスキング**のプライバシー保護を内蔵し、入力からディスクまでの全経路をカバーします：
+- **送信**：LLM へ送る前に PII を推測不可能なプレースホルダーへ置換。
+- **受信**：LLM 応答内のプレースホルダーを原文へ復元。
+- **ディスク書き込み**：セッションファイル、圧縮トランスクリプト、監査ログは書き込み前に**独立してマスキング**され、平文を残しません。
+**デフォルト無効**。必要時に有効化します。
 
-信頼済みプロジェクトで制限を緩和する必要がある場合、`Baize.py` の `ALLOWED_COMMANDS` と `FORBIDDEN_PATH_PATTERNS` を変更できます。
-
-# プライバシー脱敏（コア）
-
-白澤には **双方向可逆 + ディスク脱敏** のプライバシー保護機構が内蔵され、入力からディスクまでの全経路をカバーします：
-
-- **送信時**：LLM に送信する前に PII を推測不可能なプレースホルダーへ置換。
-- **受信時**：LLM 応答内のプレースホルダーを原文へ復元。
-- **ディスク書き込み時**：セッションファイル、圧縮トランスクリプト、監査ログを書き込み前に**独立して脱敏**。ディスクに平文を残さない。
-
-**デフォルトでは無効**です。必要時に有効化します。
-
-## 有効化方法は 2 つ
-
+## 有効化方法 2 つ
 ### 方法 1：自然言語
-
-会話中で直接言います：
-
 ```
->>> 降旨：プライバシー脱敏を有効化
-[システム] プライバシー脱敏を有効化しました（標準モード）。
+>>>降旨：开启隐私脱敏
+[系统] 隐私脱敏已开启（标准模式）。
 
->>> 降旨：厳格脱敏を有効化
-[システム] プライバシー脱敏を有効化しました（厳格モード）。
+>>>降旨：开启严格脱敏
+[系统] 隐私脱敏已开启（严格模式）。
 
->>> 降旨：プライバシー保護を無効化
-[システム] プライバシー脱敏を無効化しました。
+>>>降旨：关闭隐私保护
+[系统] 隐私脱敏已关闭。
 ```
 
 ### 方法 2：スラッシュコマンド
-
 - `/privacy on` 標準モードを有効化
 - `/privacy strict` 厳格モードを有効化
 - `/privacy off` 無効化
 - `/privacy status` 状態、セッション ID、ルール数、LRU/TTL 統計を表示
-- `/privacy rules` すべてのルール（有効状態を含む）を一覧表示
-- `/privacy rule-off <name>` 特定ルールを無効化
-- `/privacy rule-on <name>` ルールを再度有効化
-- `/privacy test <テキスト>` 脱敏効果をテスト
-- `/privacy clear` プレースホルダーマッピングをクリアし、**セッション ID をローテーション**
+- `/privacy rules` 全ルール（有効状態含む）を一覧表示
+- `/privacy rule-off <name>` ルールを無効化
+- `/privacy rule-on  <name>` ルールを再有効化
+- `/privacy test <text>` マスキング効果をテスト
+- `/privacy clear` プレースホルダーマッピングを消去し、**セッション ID をローテーション**
 
-## 2 つのモード
+## 2 段階モード
+**標準**：中国大陸携帯番号、身分証番号、銀行カード番号（Luhn チェック）、メール、IPv4/IPv6、OpenAI/Anthropic/GitHub/AWS API Key、Bearer Token、秘密鍵ブロック、パスワードフィールド、URL 認証情報。
 
-**標準**：中国大陸の携帯番号、身分証番号、銀行カード番号（Luhn チェック）、メール、IPv4/IPv6、OpenAI/Anthropic/GitHub/AWS API Key、Bearer Token、秘密鍵ブロック、パスワードフィールド、URL 認証情報。
+**厳格**：標準モード全部 + 中国語氏名、QQ 番号、WeChat ID、中国大陸ナンバープレート。
 
-**厳格**：標準モードのすべて + 中国語氏名、QQ 番号、WeChat ID、中国大陸のナンバープレート番号。
+## 動作原理
+```
+ユーザー入力（実 PII を含む）→ messages は原文を保存
 
-## 仕組み
+    ↓  sanitize_messages()
 
-ユーザー入力（実際の PII を含む）→ messages は原文を保存
+LLM へ送るのは [[PHONE_1]]、[[EMAIL_1]]
 
-↓ `sanitize_messages()`
+    ↓  LLM 応答
 
-LLM に送信されるのは `[[PHONE_1]]`、`[[EMAIL_1]]`
+返却されたプレースホルダー → restore_message()
+```
+原文へ復元 → ディスク書き込み / 表示 / ツール実行。
+- **プライバシーマスキング（双方向可逆）**：送信時に PII をランダムプレースホルダーへ置換し、受信時に復元。ディスク書き込み時は独立してマスキング。
+- **プレースホルダー注入耐性**：64 ビット暗号学的ランダムトークン + 入力側中和 + セッション分離。
+- **監査ログマスキング**：`hook_audit_log` は書き込み前にマスキング + 切り詰め + 失敗時は書き込み拒否。
 
-↓ LLM 応答
-
-返されたプレースホルダー → `restore_message()`
-
-原文へ復元 → ディスク書き込み / 表示 / ツール実行
-
-- **プライバシー脱敏（双方向可逆）**：送信時に PII をランダムプレースホルダーへ置換し、受信時に復元。ディスク書き込み時は独立して脱敏。
-- **プレースホルダーインジェクション耐性**：64 ビット暗号学的ランダムトークン + 入力側中和 + セッション分離。
-- **監査ログ脱敏**：`hook_audit_log` は書き込み前に脱敏し、切り詰め、失敗時は書き込みを拒否。
-
-## ツール引数のインテリジェント分级
-
-**脱敏される**（純テキスト引数で、実際の実行には参加しない）：
-
+## ツール引数のスマート分類
+**マスキングされる**（純テキスト引数で、実際の実行に参加しない）：
 - `todo`、`ask_user_question`、`task_create`、`task_update`
 
-**脱敏されない**（パス/コマンド/URL が実際に使用される）：
-
-- `run_read` / `run_write` / `run_edit` / `run_glob` / `run_grep`（パスは IO に使用）
-- `run_bash` / `background_run`（コマンドは実行される）
-- `run_webfetch` / `web_search`（URL は実際にネットワークへ送信される）
-- `set_workspace`（パスは `chdir` に使用）
+**マスキングされない**（パス/コマンド/URL が実際に使用される）：
+- `run_read` / `run_write` / `run_edit` / `run_glob` / `run_grep`（パスを IO に使用）
+- `run_bash` / `background_run`（コマンドを実行）
+- `run_webfetch` / `web_search`（URL を実際にネットワークへ送信）
+- `set_workspace`（パスを `chdir` に使用）
 - `load_skills`（スキル名は列挙）
-- `agent`（サブエージェントコンテキストは独立して脱敏）
-- `mcp_*`（意味が未知のため保守的に処理）
+- `agent`（サブエージェントコンテキストは独立してマスキング）
+- `mcp_*`（意味不明のため保守的に処理）
 
-**ディスク書き込み時はすべて脱敏**（ディスク内容は再実行されないため、安全性を優先）。
+**ディスク書き込み時はすべてマスキング**（ディスク内容は再実行されないため、安全性優先）。
 
-## ディスク脱敏
-
-**デフォルト有効**で、メモリ内脱敏とは独立しています。`/privacy off`（メモリ内脱敏なし）でも、ディスク書き込み時は少なくとも標準ルールを通します。
+## ディスク書き込みマスキング
+**デフォルト有効**で、メモリ内マスキングとは独立。`/privacy off`（メモリ内マスキングなし）でも、ディスク書き込みは少なくとも標準ルールでマスキングされます。
 
 **主な特徴**：
+- ディスク書き込みマスキングは**独立した一回限りのマッピングテーブル**を使用。ディスク上のプレースホルダーは**復元不可**（マッピングテーブルは破棄）。
+- ディスク書き込みマスキング失敗時は**平文書き込みを拒否**（ダウングレード・サイレントスキップなし）。
+- 旧版セッションファイルに平文がある場合、初回保存時に自動マスキングして書き換え。
 
-- ディスク脱敏は**独立した一回限りのマッピングテーブル**を使用します。ディスクに書き込まれたプレースホルダーは**復元できません**。マッピングテーブルは破棄されるためです。
-- ディスク脱敏が**失敗した場合、平文の書き込みを拒否**します（降格なし、サイレントスキップなし）。
-- 旧バージョンのセッションファイルに平文が含まれる場合、初回保存時に自動で脱敏して書き換えます。
-
-**無効化方法**（非推奨）：`Baize.py` の `PERSIST_REDACT_ENABLED = False` を変更します。
+**無効化方法**（非推奨）：`Baize.py` の `PERSIST_REDACT_ENABLED = False` を変更。
 
 ## 例
-
 ```
->>> 降旨：/privacy test 私の電話番号は 13812345678、メールは a@b.com
-原文：私の電話番号は 13812345678、メールは a@b.com
-脱敏：私の電話番号は [[PHONE_1]]、メールは [[EMAIL_1]]
-復元：私の電話番号は 13812345678、メールは a@b.com
+>>>降旨：/privacy test 我的手机号 13812345678，邮箱 a@b.com
+原文：我的手机号 13812345678，邮箱 a@b.com
+脱敏：我的手机号 [[PHONE_1]]，邮箱 [[EMAIL_1]]
+还原：我的手机号 13812345678，邮箱 a@b.com
 
->>> 降旨：/privacy status
-[プライバシー脱敏]
-現在のモード : 標準モード (standard)
-セッション ID : 7d2f5e91
-有効ルール数 : 34 / 41
-アクティブプレースホルダー : 2
-マッピング容量 : 2 / 2000
+>>>降旨：/privacy status
+[隐私脱敏]
+当前模式 : 标准模式 (standard)
+会话 ID : 7d2f5e91
+启用规则数 : 34 / 41
+活跃占位符 : 2
+映射容量 : 2 / 2000
 TTL : 86400 秒
 LRU 淘汰 : 0
 TTL 淘汰 : 0
-脱敏呼び出し回数: 3
-復元呼び出し回数: 3
+脱敏调用次数: 3
+还原调用次数: 3
 
->>> 降旨：/privacy rules
-[プライバシー脱敏ルール一覧] 全 41 件
-【標準+厳格】
-[✓] phone_cn 中国大陸携帯番号 (standard,strict)
-[✓] id_card_cn 中国大陸身分証番号 (standard,strict)
+>>>降旨：/privacy rules
+[隐私脱敏规则清单] 共 41 条
+【标准+严格】
+[✓] phone_cn 中国大陆手机号 (standard,strict)
+[✓] id_card_cn 中国大陆身份证号 (standard,strict)
 [✓] jwt JWT Token (standard,strict)
 ...
-【厳格のみ】
-[✓] name_cn 中国語氏名 (strict)
-[✓] address_cn 中国語詳細住所 (strict)
+【仅严格】
+[✓] name_cn 中文姓名 (strict)
+[✓] address_cn 中文详细地址 (strict)
 ...
-使い方：
-/privacy rule-off <name> ルールを無効化
-/privacy rule-on <name> ルールを再度有効化
+用法：
+/privacy rule-off <name> 禁用某条规则
+/privacy rule-on <name> 重新启用
 ```
 
-### テスト画面
-
+### テスト例
 <div align="center">
-プライバシー保護テスト画面 -- 01
+ターミナルプライバシー保護テスト -- 01
 </div>
 
 <p align="center">
@@ -682,321 +308,99 @@ TTL 淘汰 : 0
 </p>
 
 <div align="center">
-プライバシー保護テスト画面 -- 02
+ターミナルプライバシー保護テスト -- 02
 </div>
 
 <p align="center">
   <img src="image/privary02.jpg" alt="プライバシー保護テスト画面" width="800" />
 </p>
 
-# データ接続（コア）
+<div align="center">
+デスクトップ版プライバシー有効化と設定 -- 01
+</div>
 
-白澤は **MCP（Model Context Protocol）** を通じて企業データ分析ソフトウェアと接続します。メインプログラムの変更は不要で、`MCP/mcp_config.json` に server を登録するだけです。
+<p align="center">
+  <img src="image/privary03.jpg" alt="デスクトップ版プライバシー有効化と設定" width="800" />
+</p>
 
-## SPSS 接続
+# ❓ よくある質問
+- Q：ターミナルの使い方が分かりません。
+A：Microsoft Store からデスクトップ版をダウンロードできます。Baize Agent を検索して入手してください。
 
-### 前提条件
-
-- ローカルに IBM SPSS Statistics がインストール済み（バージョン 20–31、Windows 推奨）
-- SPSS がライセンス認証済みで正常起動できること
-
-### 設定手順
-
-1. **SPSS インストールディレクトリを確認**：デフォルトパスは通常 `C:\Program Files\IBM\SPSS Statistics\` の後にバージョン番号（例：`31`）が付きます。
-
-2. **環境変数を設定**（`.env` またはシステム環境変数）：
-
-```text
-SPSS_INSTALL_PATH=C:\Program Files\IBM\SPSS Statistics\31
-```
-
-3. **状態を確認**：
-
-```bash
-spss-studio-mcp status
-```
-
-期待される出力：
-
-```text
-=== SPSS MCP Capability Status ===
-pyreadstat : OK v1.3.6
-pandas     : OK v3.0.2
-SPSS batch : OK
-```
-
-4. **`MCP/mcp_config.json` に登録**：
-
-```json
-{
-  "mcpServers": [
-    {
-      "name": "spss",
-      "command": "spss-studio-mcp",
-      "args": ["serve", "--transport", "stdio"],
-      "env": {
-        "SPSS_INSTALL_PATH": "C:\\Program Files\\IBM\\SPSS Statistics\\31"
-      },
-      "enabled": true
-    }
-  ]
-}
-```
-
-### `SPSS batch: NOT FOUND` の場合
-
-`spss-studio-mcp` が SPSS エンジンを見つけられなかったが、`pyreadstat` + `pandas` は正常という意味です。この場合 **ファイルモード** になります：
-
-- `.sav` の読み取り、メタデータ確認、データプレビュー、CSV ↔ SAV 変換が可能
-- 統計分析（t 検定、回帰、ANOVA など）は実行不可
-
-解決方法：`MCP/mcp_config.json` の `SPSS_INSTALL_PATH` を正しく設定するか、ファイルモードへの降格を受け入れます。
-
-## SQL 接続
-
-### 対応データベース
-
-PostgreSQL、MySQL、MariaDB、SQL Server、Oracle、達夢、人大金倉、TiDB、OceanBase など（SQLAlchemy 2.0 ドライバーベース）。
-
-### 設定手順
-
-1. **読み取り専用データベースアカウントを準備**（強く推奨）：
-
-```sql
-CREATE USER baize_ro WITH PASSWORD 'xxx';
-GRANT SELECT ON ALL TABLES IN SCHEMA public TO baize_ro;
-```
-
-2. **接続文字列を準備**：
-
-- PostgreSQL --> `postgresql+psycopg://user:pwd@host:5432/db`
-- MySQL --> `mysql+pymysql://user:pwd@host:3306/db`
-- SQL Server --> `mssql+pyodbc://user:pwd@host:1433/db?driver=ODBC+Driver+18+for+SQL+Server`
-- Oracle --> `oracle+oracledb://user:pwd@host:1521/?service_name=ORCL`
-
-3. **`MCP/mcp_config.json` に登録**：
-
-```json
-{
-  "mcpServers": [
-    {
-      "name": "sql",
-      "command": "atengk-mcp-server-rdbms",
-      "args": ["--transport", "stdio"],
-      "env": {
-        "DATABASE_URL": "postgresql+psycopg://baize_ro:pwd@localhost:5432/prod"
-      },
-      "enabled": true
-    }
-  ]
-}
-```
-
-### 内蔵セキュリティガードレール
-
-`atengk-mcp-server-rdbms` は多層保護を提供します：
-
-- **AST レベル SELECT ガード**：`sqlglot` で構文木を解析し、`DELETE/UPDATE/DROP/TRUNCATE` などの書き込み操作を物理的に遮断。
-- **自動 LIMIT 注入**：行数未指定のクエリには強制的に `LIMIT 100` を追加し、全表取得によるメモリ枯渇を防止。
-- **デフォルト読み取り専用**：書き込み操作は `--allow-dml` / `--allow-ddl` で明示的に許可する必要あり。
-- **SQL インジェクション遮断**：AST 層で文字列連結により構築された悪意ある文を拒否。
-
-### 複数データベースを一度に設定
-
-複数のデータベースに同時接続したい場合、複数の server を登録できます：
-
-```json
-{
-  "mcpServers": [
-    {
-      "name": "sql_prod",
-      "command": "atengk-mcp-server-rdbms",
-      "args": ["--transport", "stdio"],
-      "env": { "DATABASE_URL": "postgresql+psycopg://ro:pwd@prod:5432/db" },
-      "enabled": true
-    },
-    {
-      "name": "sql_warehouse",
-      "command": "atengk-mcp-server-rdbms",
-      "args": ["--transport", "stdio"],
-      "env": { "DATABASE_URL": "mysql+pymysql://ro:pwd@dw:3306/analytics" },
-      "enabled": true
-    }
-  ]
-}
-```
-
-白澤はそれらのすべてのツールを `MATERTOOLS` に自動統合し、LLM がタスクに応じて自動選択します。
-
-# ディレクトリ構造
-
-```
-    baize-agent/
-    ├── pyproject.toml              # パッケージ設定
-    ├── requirements-data.txt       # データ接続依存関係（オプション）
-    ├── requirements-data           # 接続依存関係
-    ├── README.md
-    ├── tests/                      # テスト（パッケージには含まれない）
-    |   ├── __init__.py
-    |   ├── test_history.py
-    |   └── test_skill_loader.py
-    ├── .env.example                # 環境変数例
-    ├── .gitignore
-    └── agent/                      # メインパッケージ
-        ├── logo_*                  # ログイン画面ロゴ
-        ├── LOGO和启动交互界面       # ログイン画面ロゴ画像
-        ├── __init__.py             # バージョン
-        ├── Baize.py                # メインプログラムと Agent Loop
-        ├── config.py               # マルチバックエンド設定読み込み
-        ├── ui_theme.py             # CLI レンダリングテーマ
-        ├── utils.py                # 汎用ユーティリティ
-        ├── logo.txt
-        ├── skills/                 # 内蔵スキル
-        ├── subagent/               # 内蔵サブエージェント
-        ├── core/                   # コアロジック（副作用なし、単体テスト可能）
-        |   ├── __init__.py
-        |   ├── history.py          # セッション履歴クリーニング / token 見積り / 圧縮
-        |   └── privacy.py          # プライバシー脱敏：PII 識別 / プレースホルダー置換 / 可逆復元
-        ├── hooks/                  # 内蔵フック
-        └── MCP/                    # MCP クライアントと設定
-            ├── __init__.py
-            ├── mcp_client.py       # MCP クライアント
-            └── mcp_config.json     # MCP 設定
-```
-
-# 環境変数リファレンス
-
-- 変数：`DEEPSEEK_API_KEY` — 説明：DeepSeek API キー — デフォルト：—（秘密）
-- 変数：`DEEPSEEK_BASE_URL` — 説明：DeepSeek エンドポイント URL — デフォルト：`https://api.deepseek.com`
-- 変数：`OPENAI_API_KEY` — 説明：OpenAI 互換 API キー — デフォルト：—（秘密）
-- 変数：`OPENAI_BASE_URL` — 説明：OpenAI 互換エンドポイント URL — デフォルト：`https://api.openai.com/v1`
-- 変数：`OLLAMA_BASE_URL` — 説明：Ollama サービス URL — デフォルト：`http://localhost:11434`
-
-**上記変数は `~/.baize/.env` に書き込めばよく、shell 設定ファイルの変更は不要です。**
-
-- データ分析変数：`SPSS_INSTALL_PATH` — 説明：IBM SPSS Statistics インストールディレクトリ — デフォルト：—（未設定の場合はファイルモードへ降格）
-- データ分析変数：`DATABASE_URL` — 説明：SQL MCP のデータベース接続文字列 — デフォルト：—（MCP server が読み取る）
-
-**上記変数は `MCP/mcp_config.json` に書き込みます。**
-
-# 開発
-
-## テスト実行
-
-本プロジェクトは pytest を使用します。開発前にパッケージと開発依存関係を編集可能モードでインストールしてください：
-```
-    pip install -e ".[dev]"
-```
-すべてのテストを実行：
-```
-    python -m pytest tests/ -v
-```
-単一ファイルのみ：
-```
-    python -m pytest tests/test_history.py -v
-```
-## コード構造規約
-
-- `agent/`：パッケージとして配布されるメインパッケージ。すべての実行時ロジックとリソース（skills、subagent、hooks、MCP）はここにあります。
-- `agent/core/`：外部副作用のない純粋ロジックモジュール。**単独でテスト可能でなければなりません。** 新しいこの種のロジックはここに置き、テストを添付してください。
-- `tests/`：`agent/` 下のソースファイルと 1 対 1 対応し、`test_<モジュール名>.py` と命名します。
-- 外部依存（ネットワーク、ディスク、グローバル状態）を持つ関数は、テストで置換できるよう引数を通じて依存性を注入してください。
-
-# ❓ FAQ
-
-- Q：API キーはどこに記入しますか？
-
+- Q：API キーはどこに設定しますか？
 A：`~/.baize/.env` です。プロジェクトルートの `.env` ではありません。
 
 - Q：バックエンドを変更したら再インストールが必要ですか？
-
-A：不要です。`~/.baize/config.toml` の `active_provider` を変更するだけです。
+A：不要です。`~/.baize/config.toml` の `active_provider` を変更してください。
 
 - Q：ローカル Ollama にキーは必要ですか？
-
-A：不要です。`active_provider = "ollama"` を選択し、`env_key` を空にしてください。
+A：不要です。`active_provider = "ollama"` を選び、`env_key` を空にしてください。
 
 - Q：作業ディレクトリを切り替えるには？
-
 A：会話中で「/path/to/project に切り替えて」と言うと、白澤が `set_workspace` ツールを呼び出します。
 
 - Q：コンテキストが長すぎるとどうなりますか？
+A：白澤は自動で 2 段階圧縮します。まず古いツール結果を切り詰め、次に LLM に要約を依頼します。手動で `/compact` も可能です。
 
-A：白澤は自動で 2 段階圧縮します。まず古いツール結果を切り詰め、次に LLM に要約を依頼します。手動で `/compact` も使用できます。
-
-- Q：誤ってファイルを削除しませんか？
-
-A：デフォルトのコマンド許可リストが `rm -rf /` などの危険操作を遮断します。ファイル書き込み前には Diff を表示し確認を求めます。
+- Q：ファイルを誤削除しませんか？
+A：デフォルトのコマンドホワイトリストが `rm -rf /` などの危険操作を遮断します。ファイル書き込み前には Diff を表示し確認を求めます。
 
 - Q：白澤を SPSS に接続するには？
+A：1. `pip install -r requirements-data.txt` を実行；2. 環境変数 `SPSS_INSTALL_PATH` を SPSS インストールディレクトリに設定；3. `MCP/mcp_config.json` で spss server を有効化。詳細は「データ接続（SPSS / SQL）」章を参照。
 
-A：1. `pip install -r requirements-data.txt` をインストール；2. 環境変数 `SPSS_INSTALL_PATH` を SPSS インストールディレクトリに設定；3. `MCP/mcp_config.json` で spss server を有効化。詳細は「データ接続（SPSS / SQL）」章を参照。
+- Q：`SPSS batch: NOT FOUND` はどうすれば？
+A：SPSS エンジンが見つからない意味です。`SPSS_INSTALL_PATH` が `stats.exe` を含むディレクトリを正しく指しているか確認してください。`.sav` ファイルのみ処理する場合はこの警告を無視できます（ファイルモードに降格）。
 
-- Q：`SPSS batch: NOT FOUND` の場合は？
+- Q：SQL データベース接続に追加で必要なものは？
+A：Python 層では `atengk-mcp-server-rdbms` をインストール（`pip install` で自動完了）。**SQL Server ユーザーはシステム層で Microsoft ODBC Driver 18 も必要**で、これは pip ではインストールできません。
 
-A：SPSS エンジンが見つからないことを意味します。`SPSS_INSTALL_PATH` が `stats.exe` を含むディレクトリを正しく指しているか確認してください。`.sav` ファイルのみを扱う場合はこの警告を無視できます（ファイルモードへ降格）。
-
-- Q：SQL データベースに接続するには何を追加インストールしますか？
-
-A：Python 層では `atengk-mcp-server-rdbms` をインストールします（`pip install` で自動完了）。**SQL Server ユーザーはシステム層に Microsoft ODBC Driver 18 もインストールする必要があり**、これは pip ではインストールできません。
-
-- Q：白澤がデータベースデータを誤って削除しませんか？
-
-A：しません。SQL MCP はデフォルトで SELECT のみ許可し、AST 構文木レベルですべての書き込み操作を遮断します。さらに、白澤専用の**読み取り専用データベースアカウント**を作成することを強く推奨します。
+- Q：白澤がデータベースデータを誤削除しませんか？
+A：しません。SQL MCP はデフォルトで SELECT のみ許可し、AST 構文木レベルですべての書き込み操作を遮断します。さらに白澤専用の**読み取り専用データベースアカウント**を作成することを強く推奨します。
 
 - Q：SPSS 分析結果のデータが LLM に漏れませんか？
+A：プライバシーマスキング（`/privacy on`）を有効にすると、ツール返却結果は LLM 送信前に電話番号、メール、身分証などの PII が自動マスキングされます。**ただし、読み取り専用 DB アカウント + データサンプリング**（必要フィールドのみ照会）も併用してリスクを下げることを推奨します。
 
-A：プライバシー脱敏が有効（`/privacy on`）の場合、ツール返却結果は LLM に送信される前に電話番号、メール、身分証などの PII が自動脱敏されます。**ただし、読み取り専用データベースアカウント + データサンプリング**（必要なフィールドのみクエリ）も併用してリスクを下げることを推奨します。
+- Q：SPSS/SQL 追加後、毎回の会話が遅くなり token も増えるのはなぜ？
+A：MCP server が公開するツール定義が毎ラウンド LLM に送信されるためです。SPSS は 60+ ツールで約 6000–12000 token の固定オーバーヘッドが増えます。常用ワークフローで SPSS を使わない場合、`enabled` を `false` にして必要時のみ有効化してください。
 
-- Q：SPSS/SQL を追加すると、白澤の毎回の会話が遅くなり token も増えるのはなぜですか？
+# 🤝 コントリビューション
+Issue と PR を歓迎します。PR 提出前に CONTRIBUTOR.md を読んでください。
 
-A：MCP server が公開するツール定義が毎ターン LLM に送信されるためです。SPSS には 60+ のツールがあり、約 6,000–12,000 token の固定オーバーヘッドが増えます。よく使うワークフローに SPSS が含まれない場合、その `enabled` を `false` にし、必要時に有効化できます。
-
-# 🤝 貢献
-
-Issue と PR を歓迎します。PR を提出する前に `CONTRIBUTOR.md` を読むことをおすすめします。
-
-**PR を提出してくださるすべての Contributor に感謝します。**
-
-- GitHub Contributor：
+**Thank you for every Contributor to Submit PR**
+- Github Contributor：
 [@wangyipeng0724](https://github.com/wangyipeng0724)
 
 [![Contributors](https://contrib.rocks/image?repo=Xu123-Bob/Baize&v=2)](https://github.com/Xu123-Bob/Baize/graphs/contributors)
 
 # ライセンス
-
 MIT License
 
 # 謝辞
-
 - 本プロジェクトは中国の AtomGit でホストされています：https://atomgit.com/Com_Xu/Baize
-- AtomGit が本プロジェクトを G-star 孵化プロジェクトに採用してくださったことに感謝します。
-- PR 貢献者、Douyin フォロワー、私をフォローしてくれる学生の皆さんに感謝します。
-- Claude Code、Codex などの優れた AI Coding ツールからインスピレーションを得ています。
+- AtomGit が本プロジェクトを G-star インキュベーションプロジェクトに含めたことに感謝します。
+- PR 貢献者、Douyin フォロワー、フォローしてくれる学生の皆さんに感謝します。
+- Claude Code、Codex など優れた AI Coding ツールに着想を得ました。
 - DeepSeek、OpenAI SDK、MCP を基盤に構築されています。
 - Vibe Coding の道を共に歩むすべての開発者に感謝します。
 
 # ☕ スポンサー
-
-白澤が役に立つ場合、スポンサー・投げ銭を歓迎します。個人開発には多くの時間がかかります。スポンサーは製品アップデートのスケジュールを変更しません。ご支援ありがとうございます！
-
+白澤が役に立つなら、スポンサーを歓迎します。個人開発には多くの時間がかかります。スポンサーは製品更新スケジュールを変更しません。ご支援ありがとうございます！
 <p align="center">
   <img src="image/support.jpg" alt="WeChat QR コード" width="200" />
 </p>
 
-# 連絡先
-
-- 白澤に興味がある、またはオープンソース協力に参加したい場合は、以下の方法で連絡できます。
-- **現在、求職中です。市場調査とユーザーリサーチの経験があり、Agent についてもある程度理解しています。私の能力が貴社のニーズに合う場合、一緒に働けることを願っています（希望職種：AI プロダクト運営 / ユーザーリサーチ / マーケットリサーチ）。**
+# お問い合わせ
+- **白澤に興味がある方、オープンソース協力に参加したい方は、以下の方法でご連絡ください。**
+- **現在、求職中です。私の能力がニーズに合う場合、ぜひ一緒に働きたいです。**
 
 <p align="center">
   <img src="image/weixin.jpg" alt="WeChat QR コード" width="200" />
 </p>
 
-<p align="center">WeChat QR コードをスキャンし、「Baize オープンソース協力」または「企業採用」と明記してください。</p>
+<p align="center">WeChat QR コードをスキャンし、Baize オープンソース協力または企業採用と明記してください</p>
 
 <p align="center">
   <img src="image/抖音.png" alt="Douyin QR コード" width="200" />
 </p>
 
-<p align="center">Douyin QR コードをスキャンしてフォローしてください。</p>
+<p align="center">Douyin QR コードをスキャンしてフォロー</p>
