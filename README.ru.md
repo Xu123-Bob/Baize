@@ -97,15 +97,7 @@
 </p>
 
 <div align="center">
-Экран работы терминала Baize -- 01
-</div>
-
-<p align="center">
-  <img src="image/clipage02.jpg" alt="Экран работы Baize CLI" width="800" />
-</p>
-
-<div align="center">
-Экран работы терминала Baize -- 02
+Экран работы терминала Baize
 </div>
 
 <p align="center">
@@ -113,7 +105,7 @@
 </p>
 
 <div align="center">
-Экран запуска настольной версии -- 01
+Экран запуска настольной версии
 </div>
 
 <p align="center">
@@ -121,15 +113,7 @@
 </p>
 
 <div align="center">
-Экран работы настольной версии -- 01
-</div>
-
-<p align="center">
-  <img src="image/clipage04.jpg" alt="Экран работы настольной версии" width="800" />
-</p>
-
-<div align="center">
-Экран работы настольной версии -- 02
+Экран работы настольной версии
 </div>
 
 <p align="center">
@@ -324,8 +308,8 @@ TTL 淘汰 : 0
 </p>
 
 # ❓ FAQ
-- В：Я не умею пользоваться терминалом.
-О：Скачайте настольную версию из Microsoft Store. Найдите Baize Agent и установите.
+- **В：Я не умею пользоваться терминалом.**
+**О：Скачайте настольную версию из Microsoft Store. Найдите Baize Agent и установите.**
 
 - В：Куда вводить ключ?
 О：`~/.baize/.env`, а не `.env` в корне проекта.

@@ -97,15 +97,7 @@
 </p>
 
 <div align="center">
-白澤 ターミナル実行画面 -- 01
-</div>
-
-<p align="center">
-  <img src="image/clipage02.jpg" alt="白澤 CLI 実行画面" width="800" />
-</p>
-
-<div align="center">
-白澤 ターミナル実行画面 -- 02
+白澤 ターミナル実行画面
 </div>
 
 <p align="center">
@@ -113,7 +105,7 @@
 </p>
 
 <div align="center">
-白澤 デスクトップ版起動画面 -- 01
+白澤 デスクトップ版起動画面
 </div>
 
 <p align="center">
@@ -121,15 +113,7 @@
 </p>
 
 <div align="center">
-白澤 デスクトップ版実行画面 -- 01
-</div>
-
-<p align="center">
-  <img src="image/clipage04.jpg" alt="デスクトップ版 実行画面" width="800" />
-</p>
-
-<div align="center">
-白澤 デスクトップ版実行画面 -- 02
+白澤 デスクトップ版実行画面
 </div>
 
 <p align="center">
@@ -300,15 +284,7 @@ TTL 淘汰 : 0
 
 ### テスト例
 <div align="center">
-ターミナルプライバシー保護テスト -- 01
-</div>
-
-<p align="center">
-  <img src="image/privary01.jpg" alt="プライバシー保護テスト画面" width="800" />
-</p>
-
-<div align="center">
-ターミナルプライバシー保護テスト -- 02
+ターミナルプライバシー保護テスト
 </div>
 
 <p align="center">
@@ -316,7 +292,7 @@ TTL 淘汰 : 0
 </p>
 
 <div align="center">
-デスクトップ版プライバシー有効化と設定 -- 01
+デスクトップ版プライバシー有効化と設定
 </div>
 
 <p align="center">
@@ -324,8 +300,8 @@ TTL 淘汰 : 0
 </p>
 
 # ❓ よくある質問
-- Q：ターミナルの使い方が分かりません。
-A：Microsoft Store からデスクトップ版をダウンロードできます。Baize Agent を検索して入手してください。
+- **Q：ターミナルの使い方が分かりません。**
+**A：Microsoft Store からデスクトップ版をダウンロードできます。Baize Agent を検索して入手してください。**
 
 - Q：API キーはどこに設定しますか？
 A：`~/.baize/.env` です。プロジェクトルートの `.env` ではありません。

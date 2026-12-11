@@ -97,14 +97,6 @@ Site statique : https://baize-agent-website.pages.dev/
 </p>
 
 <div align="center">
-Écran d’exécution du terminal Baize -- 01
-</div>
-
-<p align="center">
-  <img src="image/clipage02.jpg" alt="Écran d’exécution CLI Baize" width="800" />
-</p>
-
-<div align="center">
 Écran d’exécution du terminal Baize -- 02
 </div>
 
@@ -118,14 +110,6 @@ Site statique : https://baize-agent-website.pages.dev/
 
 <p align="center">
   <img src="image/clipage05.jpg" alt="Écran de démarrage bureau" width="800" />
-</p>
-
-<div align="center">
-Écran d’exécution de la version bureau -- 01
-</div>
-
-<p align="center">
-  <img src="image/clipage04.jpg" alt="Écran d’exécution bureau" width="800" />
 </p>
 
 <div align="center">
@@ -300,14 +284,6 @@ TTL 淘汰 : 0
 
 ### Exemples de test
 <div align="center">
-Test de protection de la vie privée terminal -- 01
-</div>
-
-<p align="center">
-  <img src="image/privary01.jpg" alt="Écran de test de protection de la vie privée" width="800" />
-</p>
-
-<div align="center">
 Test de protection de la vie privée terminal -- 02
 </div>
 
@@ -324,8 +300,8 @@ Activation et réglages de confidentialité version bureau -- 01
 </p>
 
 # ❓ FAQ
-- Q : Je ne sais pas utiliser le terminal.
-R : Téléchargez la version bureau depuis le Microsoft Store. Recherchez Baize Agent et installez-le.
+- **Q : Je ne sais pas utiliser le terminal.**
+**R : Téléchargez la version bureau depuis le Microsoft Store. Recherchez Baize Agent et installez-le.**
 
 - Q : Où saisir la clé ?
 R : `~/.baize/.env`, pas le `.env` à la racine du projet.

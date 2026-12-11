@@ -106,15 +106,7 @@
 </p>
 
 <div align="center">
-白泽 终端运行界面--01
-</div>
-
-<p align="center">
-  <img src="image/clipage02.jpg" alt="白泽 CLI 启动界面" width="800" />
-</p>
-
-<div align="center">
-白泽 终端运行界面--02
+白泽 终端运行界面
 </div>
 
 <p align="center">
@@ -122,7 +114,7 @@
 </p>
 
 <div align="center">
-白泽 桌面版启动界面--01
+白泽 桌面版启动界面
 </div>
 
 <p align="center">
@@ -130,15 +122,7 @@
 </p>
 
 <div align="center">
-白泽 桌面版运行界面--01
-</div>
-
-<p align="center">
-  <img src="image/clipage04.jpg" alt="桌面版 运行界面" width="800" />
-</p>
-
-<div align="center">
-白泽 桌面版运行界面--02
+白泽 桌面版运行界面
 </div>
 
 <p align="center">
@@ -309,15 +293,7 @@ TTL 淘汰 : 0
 
 ### 测试实例
 <div align="center">
-终端隐私保护测试--01
-</div>
-
-<p align="center">
-  <img src="image/privary01.jpg" alt="隐私保护测试界面" width="800" />
-</p>
-
-<div align="center">
-终端隐私保护测试--02
+终端隐私保护测试
 </div>
 
 <p align="center">
@@ -325,7 +301,7 @@ TTL 淘汰 : 0
 </p>
 
 <div align="center">
-桌面版开启与设置隐私功能--01
+桌面版开启与设置隐私功能
 </div>
 
 <p align="center">
@@ -334,8 +310,8 @@ TTL 淘汰 : 0
 
 
 # ❓ 常见问题
-- Q：终端我不会使用怎么办？
-A：可以到微软商城下载桌面版进行使用，搜索Baize Agent下载获取即可
+- **Q：终端我不会使用怎么办？**
+**A：可以到微软商城下载桌面版进行使用，搜索Baize Agent下载获取即可**
 
 - Q：密钥应该填在哪里？
 A：~/.baize/.env，不是项目根目录的 .env。

@@ -97,14 +97,6 @@ Pantalla de inicio del terminal Baize
 </p>
 
 <div align="center">
-Pantalla de ejecución del terminal Baize -- 01
-</div>
-
-<p align="center">
-  <img src="image/clipage02.jpg" alt="Pantalla de ejecución CLI Baize" width="800" />
-</p>
-
-<div align="center">
 Pantalla de ejecución del terminal Baize -- 02
 </div>
 
@@ -118,14 +110,6 @@ Pantalla de inicio de la versión de escritorio -- 01
 
 <p align="center">
   <img src="image/clipage05.jpg" alt="Pantalla de inicio de escritorio" width="800" />
-</p>
-
-<div align="center">
-Pantalla de ejecución de la versión de escritorio -- 01
-</div>
-
-<p align="center">
-  <img src="image/clipage04.jpg" alt="Pantalla de ejecución de escritorio" width="800" />
 </p>
 
 <div align="center">
@@ -300,14 +284,6 @@ TTL 淘汰 : 0
 
 ### Ejemplos de prueba
 <div align="center">
-Prueba de protección de privacidad en terminal -- 01
-</div>
-
-<p align="center">
-  <img src="image/privary01.jpg" alt="Pantalla de prueba de protección de privacidad" width="800" />
-</p>
-
-<div align="center">
 Prueba de protección de privacidad en terminal -- 02
 </div>
 
@@ -324,8 +300,8 @@ Activación y ajustes de privacidad en escritorio -- 01
 </p>
 
 # ❓ Preguntas frecuentes
-- P：No sé usar el terminal.
-R：Descarga la versión de escritorio desde Microsoft Store. Busca Baize Agent e instálalo.
+- **P：No sé usar el terminal.**
+**R：Descarga la versión de escritorio desde Microsoft Store. Busca Baize Agent e instálalo.**
 
 - P：¿Dónde se introduce la clave?
 R：`~/.baize/.env`, no el `.env` de la raíz del proyecto.

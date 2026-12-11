@@ -97,15 +97,7 @@ Baize 터미널 시작 화면
 </p>
 
 <div align="center">
-Baize 터미널 실행 화면 -- 01
-</div>
-
-<p align="center">
-  <img src="image/clipage02.jpg" alt="Baize CLI 실행 화면" width="800" />
-</p>
-
-<div align="center">
-Baize 터미널 실행 화면 -- 02
+Baize 터미널 실행 화면
 </div>
 
 <p align="center">
@@ -113,7 +105,7 @@ Baize 터미널 실행 화면 -- 02
 </p>
 
 <div align="center">
-Baize 데스크톱 시작 화면 -- 01
+Baize 데스크톱 시작 화면
 </div>
 
 <p align="center">
@@ -121,15 +113,7 @@ Baize 데스크톱 시작 화면 -- 01
 </p>
 
 <div align="center">
-Baize 데스크톱 실행 화면 -- 01
-</div>
-
-<p align="center">
-  <img src="image/clipage04.jpg" alt="데스크톱 실행 화면" width="800" />
-</p>
-
-<div align="center">
-Baize 데스크톱 실행 화면 -- 02
+Baize 데스크톱 실행 화면
 </div>
 
 <p align="center">
@@ -324,8 +308,8 @@ TTL 淘汰 : 0
 </p>
 
 # ❓ 자주 묻는 질문
-- Q：터미널 사용법을 모르겠습니다.
-A：Microsoft Store에서 데스크톱 버전을 다운로드할 수 있습니다. Baize Agent를 검색해 설치하세요.
+- **Q：터미널 사용법을 모르겠습니다.**
+**A：Microsoft Store에서 데스크톱 버전을 다운로드할 수 있습니다. Baize Agent를 검색해 설치하세요.**
 
 - Q：키는 어디에 입력하나요?
 A：`~/.baize/.env`입니다. 프로젝트 루트의 `.env`가 아닙니다.
