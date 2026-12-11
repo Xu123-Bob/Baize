@@ -97,15 +97,7 @@ Baize terminal startup screen
 </p>
 
 <div align="center">
-Baize terminal running screen -- 01
-</div>
-
-<p align="center">
-  <img src="image/clipage02.jpg" alt="Baize CLI running screen" width="800" />
-</p>
-
-<div align="center">
-Baize terminal running screen -- 02
+Baize terminal running screen
 </div>
 
 <p align="center">
@@ -113,7 +105,7 @@ Baize terminal running screen -- 02
 </p>
 
 <div align="center">
-Baize desktop startup screen -- 01
+Baize desktop startup screen
 </div>
 
 <p align="center">
@@ -121,15 +113,7 @@ Baize desktop startup screen -- 01
 </p>
 
 <div align="center">
-Baize desktop running screen -- 01
-</div>
-
-<p align="center">
-  <img src="image/clipage04.jpg" alt="Desktop running screen" width="800" />
-</p>
-
-<div align="center">
-Baize desktop running screen -- 02
+Baize desktop running screen 
 </div>
 
 <p align="center">
@@ -300,15 +284,7 @@ TTL 淘汰 : 0
 
 ### Test Examples
 <div align="center">
-Terminal privacy protection test -- 01
-</div>
-
-<p align="center">
-  <img src="image/privary01.jpg" alt="Privacy protection test screen" width="800" />
-</p>
-
-<div align="center">
-Terminal privacy protection test -- 02
+Terminal privacy protection test
 </div>
 
 <p align="center">
@@ -324,8 +300,8 @@ Desktop privacy enablement and settings -- 01
 </p>
 
 # ❓ FAQ
-- Q: What if I don't know how to use the terminal?
-A: Download the desktop version from the Microsoft Store. Search for Baize Agent and install it.
+- **Q: What if I don't know how to use the terminal?**
+**A: Download the desktop version from the Microsoft Store. Search for Baize Agent and install it.**
 
 - Q: Where should I put the API key?
 A: `~/.baize/.env`, not the `.env` in the project root.
