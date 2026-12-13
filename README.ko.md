@@ -14,6 +14,10 @@
   <a href="https://trendshift.io/repositories/233391?utm_source=trendshift-badge&amp;utm_medium=badge&amp;utm_campaign=badge-trendshift-233391" target="_blank" rel="noopener noreferrer">
     <img src="https://trendshift.io/api/badge/trendshift/repositories/233391/daily?language=JavaScript" alt="Xu123-Bob%2FBaize | Trendshift" width="250" height="55"/>
   </a>
+  &nbsp;&nbsp;
+  <a href="https://get.microsoft.com/installer/download/9PMVVH25R7XN?referrer=appbadge" target="_self" >
+	  <img src="https://get.microsoft.com/images/en-us%20dark.svg" width="200"/>
+  </a>
 </p>
 
 <p align="center">
