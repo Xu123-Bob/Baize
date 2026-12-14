@@ -93,35 +93,43 @@ Static website: https://baize-agent-website.pages.dev/
 
 # Interactive interface display
 <div align="center">
-Baize terminal startup screen
+The startup interface of Baize Desktop version--01
 </div>
 
 <p align="center">
-  <img src="image/clipage01.jpg" alt="Baize CLI startup screen" width="800" />
+  <img src="image/clipage09.jpg" alt="The startup interface of Baize Desktop version" width="800" />
 </p>
 
 <div align="center">
-Baize terminal running screen
+The startup interface of Baize Desktop version--02
 </div>
 
 <p align="center">
-  <img src="image/clipage03.jpg" alt="Baize CLI running screen" width="800" />
+  <img src="image/clipage10.jpg" alt="The startup interface of Baize Desktop version" width="800" />
 </p>
 
 <div align="center">
-Baize desktop startup screen
+The running interface of the Baize desktop version--01
 </div>
 
 <p align="center">
-  <img src="image/clipage05.jpg" alt="Desktop startup screen" width="800" />
+  <img src="image/clipage07.jpg" alt="The running interface of the Baize desktop version" width="800" />
 </p>
 
 <div align="center">
-Baize desktop running screen 
+The running interface of the Baize desktop version--02
 </div>
 
 <p align="center">
-  <img src="image/clipage06.jpg" alt="Desktop running screen" width="800" />
+  <img src="image/clipage08.jpg" alt="The running interface of the Baize desktop version" width="800" />
+</p>
+
+<div align="center">
+The startup interface of the Baize terminal
+</div>
+
+<p align="center">
+  <img src="image/clipage01.jpg" alt="The startup interface of the Baize terminal" width="800" />
 </p>
 
 # Multilingual Interaction (Terminal)
@@ -288,19 +296,27 @@ TTL 淘汰 : 0
 
 ### Test Examples
 <div align="center">
+Enable and set the privacy function on the desktop version -- 01
+</div>
+
+<p align="center">
+  <img src="image/privary04.png" alt="Enable and set the privacy function on the desktop version" width="800" />
+</p>
+
+<div align="center">
+Enable and set the privacy function on the desktop version -- 02
+</div>
+
+<p align="center">
+  <img src="image/privary05.png" alt="Enable and set the privacy function on the desktop version" width="800" />
+</p>
+
+<div align="center">
 Terminal privacy protection test
 </div>
 
 <p align="center">
-  <img src="image/privary02.jpg" alt="Privacy protection test screen" width="800" />
-</p>
-
-<div align="center">
-Desktop privacy enablement and settings -- 01
-</div>
-
-<p align="center">
-  <img src="image/privary03.jpg" alt="Desktop privacy enablement and settings" width="800" />
+  <img src="image/privary06.jpg" alt="Terminal privacy protection test" width="800" />
 </p>
 
 # ❓ FAQ

@@ -93,35 +93,43 @@ Sitio estático: https://baize-agent-website.pages.dev/
 
 # Interfaz de usuario interactiva
 <div align="center">
-Pantalla de inicio del terminal Baize
+Pantalla de inicio de la versión de escritorio de Baize--01
 </div>
 
 <p align="center">
-  <img src="image/clipage01.jpg" alt="Pantalla de inicio CLI Baize" width="800" />
+  <img src="image/clipage09.jpg" alt="Pantalla de inicio de la versión de escritorio de Baize" width="800" />
 </p>
 
 <div align="center">
-Pantalla de ejecución del terminal Baize -- 02
+Pantalla de inicio de la versión de escritorio de Baize--02
 </div>
 
 <p align="center">
-  <img src="image/clipage03.jpg" alt="Pantalla de ejecución CLI Baize" width="800" />
+  <img src="image/clipage10.jpg" alt="Pantalla de inicio de la versión de escritorio de Baize" width="800" />
 </p>
 
 <div align="center">
-Pantalla de inicio de la versión de escritorio -- 01
+Interfaz de ejecución de la versión de escritorio de Baize--01
 </div>
 
 <p align="center">
-  <img src="image/clipage05.jpg" alt="Pantalla de inicio de escritorio" width="800" />
+  <img src="image/clipage07.jpg" alt="Interfaz de ejecución de la versión de escritorio de Baize" width="800" />
 </p>
 
 <div align="center">
-Pantalla de ejecución de la versión de escritorio -- 02
+Interfaz de ejecución de la versión de escritorio de Baize--02
 </div>
 
 <p align="center">
-  <img src="image/clipage06.jpg" alt="Pantalla de ejecución de escritorio" width="800" />
+  <img src="image/clipage08.jpg" alt="Interfaz de ejecución de la versión de escritorio de Baize" width="800" />
+</p>
+
+<div align="center">
+Interfaz de inicio del terminal Baize
+</div>
+
+<p align="center">
+  <img src="image/clipage01.jpg" alt="Interfaz de inicio del terminal Baize" width="800" />
 </p>
 
 # Interacción multilingüe (terminal)
@@ -288,19 +296,27 @@ TTL 淘汰 : 0
 
 ### Ejemplos de prueba
 <div align="center">
-Prueba de protección de privacidad en terminal -- 02
+Activar y configurar las funciones de privacidad en la versión de escritorio -- 01
 </div>
 
 <p align="center">
-  <img src="image/privary02.jpg" alt="Pantalla de prueba de protección de privacidad" width="800" />
+  <img src="image/privary04.png" alt="Activar y configurar las funciones de privacidad en la versión de escritorio" width="800" />
 </p>
 
 <div align="center">
-Activación y ajustes de privacidad en escritorio -- 01
+Activar y configurar las funciones de privacidad en la versión de escritorio -- 02
 </div>
 
 <p align="center">
-  <img src="image/privary03.jpg" alt="Activación y ajustes de privacidad en escritorio" width="800" />
+  <img src="image/privary05.png" alt="Activar y configurar las funciones de privacidad en la versión de escritorio" width="800" />
+</p>
+
+<div align="center">
+Pruebas de protección de la privacidad en el terminal
+</div>
+
+<p align="center">
+  <img src="image/privary06.jpg" alt="Pruebas de protección de la privacidad en el terminal" width="800" />
 </p>
 
 # ❓ Preguntas frecuentes

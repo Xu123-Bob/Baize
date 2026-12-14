@@ -93,35 +93,43 @@
 
 # Отображение интерфейса взаимодействия
 <div align="center">
-Экран запуска терминала Baize
+Экран запуска настольной версии Байцзэ--01
 </div>
 
 <p align="center">
-  <img src="image/clipage01.jpg" alt="Экран запуска Baize CLI" width="800" />
+  <img src="image/clipage09.jpg" alt="Экран запуска настольной версии Байцзэ" width="800" />
 </p>
 
 <div align="center">
-Экран работы терминала Baize
+Экран запуска настольной версии Байцзэ--02
 </div>
 
 <p align="center">
-  <img src="image/clipage03.jpg" alt="Экран работы Baize CLI" width="800" />
+  <img src="image/clipage10.jpg" alt="Экран запуска настольной версии Байцзэ" width="800" />
 </p>
 
 <div align="center">
-Экран запуска настольной версии
+Интерфейс рабочего стола BaiZe--01
 </div>
 
 <p align="center">
-  <img src="image/clipage05.jpg" alt="Экран запуска настольной версии" width="800" />
+  <img src="image/clipage07.jpg" alt="Интерфейс рабочего стола BaiZe" width="800" />
 </p>
 
 <div align="center">
-Экран работы настольной версии
+Интерфейс рабочего стола BaiZe--02
 </div>
 
 <p align="center">
-  <img src="image/clipage06.jpg" alt="Экран работы настольной версии" width="800" />
+  <img src="image/clipage08.jpg" alt="Интерфейс рабочего стола BaiZe" width="800" />
+</p>
+
+<div align="center">
+白泽 终端启动界面
+</div>
+
+<p align="center">
+  <img src="image/clipage01.jpg" alt="Байцзэ Экран запуска терминала" width="800" />
 </p>
 
 # Многоязычное взаимодействие (терминал)
@@ -288,27 +296,27 @@ TTL 淘汰 : 0
 
 ### Примеры тестов
 <div align="center">
-Тест защиты приватности в терминале -- 01
+Включение и настройка функций конфиденциальности в настольной версии -- 01
 </div>
 
 <p align="center">
-  <img src="image/privary01.jpg" alt="Экран теста защиты приватности" width="800" />
+  <img src="image/privary04.png" alt="Включение и настройка функций конфиденциальности в настольной версии" width="800" />
 </p>
 
 <div align="center">
-Тест защиты приватности в терминале -- 02
+Включение и настройка функций конфиденциальности в настольной версии -- 02
 </div>
 
 <p align="center">
-  <img src="image/privary02.jpg" alt="Экран теста защиты приватности" width="800" />
+  <img src="image/privary05.png" alt="Включение и настройка функций конфиденциальности в настольной версии" width="800" />
 </p>
 
 <div align="center">
-Включение и настройка приватности в настольной версии -- 01
+终端隐私保护测试
 </div>
 
 <p align="center">
-  <img src="image/privary03.jpg" alt="Включение и настройка приватности в настольной версии" width="800" />
+  <img src="image/privary06.jpg" alt="Тестирование защиты конфиденциальности на терминале" width="800" />
 </p>
 
 # ❓ FAQ

@@ -102,35 +102,43 @@
 
 # 交互界面展示
 <div align="center">
+白泽 桌面版启动界面--01
+</div>
+
+<p align="center">
+  <img src="image/clipage09.jpg" alt="桌面版 启动界面" width="800" />
+</p>
+
+<div align="center">
+白泽 桌面版启动界面--02
+</div>
+
+<p align="center">
+  <img src="image/clipage10.jpg" alt="桌面版 启动界面" width="800" />
+</p>
+
+<div align="center">
+白泽 桌面版运行界面--01
+</div>
+
+<p align="center">
+  <img src="image/clipage07.jpg" alt="桌面版 运行界面" width="800" />
+</p>
+
+<div align="center">
+白泽 桌面版运行界面--02
+</div>
+
+<p align="center">
+  <img src="image/clipage08.jpg" alt="桌面版 运行界面" width="800" />
+</p>
+
+<div align="center">
 白泽 终端启动界面
 </div>
 
 <p align="center">
   <img src="image/clipage01.jpg" alt="白泽 CLI 启动界面" width="800" />
-</p>
-
-<div align="center">
-白泽 终端运行界面
-</div>
-
-<p align="center">
-  <img src="image/clipage03.jpg" alt="白泽 CLI 启动界面" width="800" />
-</p>
-
-<div align="center">
-白泽 桌面版启动界面
-</div>
-
-<p align="center">
-  <img src="image/clipage05.jpg" alt="桌面版 启动界面" width="800" />
-</p>
-
-<div align="center">
-白泽 桌面版运行界面
-</div>
-
-<p align="center">
-  <img src="image/clipage06.jpg" alt="桌面版 运行界面" width="800" />
 </p>
 
 # 多语言交互（终端）
@@ -297,19 +305,27 @@ TTL 淘汰 : 0
 
 ### 测试实例
 <div align="center">
+桌面版开启与设置隐私功能 -- 01
+</div>
+
+<p align="center">
+  <img src="image/privary04.png" alt="桌面版开启与设置隐私功能" width="800" />
+</p>
+
+<div align="center">
+桌面版开启与设置隐私功能 -- 02
+</div>
+
+<p align="center">
+  <img src="image/privary05.png" alt="桌面版开启与设置隐私功能" width="800" />
+</p>
+
+<div align="center">
 终端隐私保护测试
 </div>
 
 <p align="center">
-  <img src="image/privary02.jpg" alt="隐私保护测试界面" width="800" />
-</p>
-
-<div align="center">
-桌面版开启与设置隐私功能
-</div>
-
-<p align="center">
-  <img src="image/privary03.jpg" alt="桌面版开启与设置隐私功能" width="800" />
+  <img src="image/privary06.jpg" alt="隐私保护测试界面" width="800" />
 </p>
 
 

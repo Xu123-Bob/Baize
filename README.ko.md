@@ -93,35 +93,43 @@
 
 # 인터페이스디스플레이
 <div align="center">
-Baize 터미널 시작 화면
+백택 데스크톱 버전 시작 화면--01
 </div>
 
 <p align="center">
-  <img src="image/clipage01.jpg" alt="Baize CLI 시작 화면" width="800" />
+  <img src="image/clipage09.jpg" alt="백택 데스크톱 버전 시작 화면" width="800" />
 </p>
 
 <div align="center">
-Baize 터미널 실행 화면
+백택 데스크톱 버전 시작 화면--02
 </div>
 
 <p align="center">
-  <img src="image/clipage03.jpg" alt="Baize CLI 실행 화면" width="800" />
+  <img src="image/clipage10.jpg" alt="백택 데스크톱 버전 시작 화면" width="800" />
 </p>
 
 <div align="center">
-Baize 데스크톱 시작 화면
+백저 데스크톱 버전 실행 화면--01
 </div>
 
 <p align="center">
-  <img src="image/clipage05.jpg" alt="데스크톱 시작 화면" width="800" />
+  <img src="image/clipage07.jpg" alt="백저 데스크톱 버전 실행 화면" width="800" />
 </p>
 
 <div align="center">
-Baize 데스크톱 실행 화면
+백저 데스크톱 버전 실행 화면--02
 </div>
 
 <p align="center">
-  <img src="image/clipage06.jpg" alt="데스크톱 실행 화면" width="800" />
+  <img src="image/clipage08.jpg" alt="백저 데스크톱 버전 실행 화면" width="800" />
+</p>
+
+<div align="center">
+바이저 터미널 시작 화면
+</div>
+
+<p align="center">
+  <img src="image/clipage01.jpg" alt="바이저 터미널 시작 화면" width="800" />
 </p>
 
 # 다국어 상호작용(터미널)
@@ -288,27 +296,27 @@ TTL 淘汰 : 0
 
 ### 테스트 예시
 <div align="center">
-터미널 프라이버시 보호 테스트 -- 01
+데스크톱 버전에서 개인정보 보호 기능 켜기 및 설정 -- 01
 </div>
 
 <p align="center">
-  <img src="image/privary01.jpg" alt="프라이버시 보호 테스트 화면" width="800" />
+  <img src="image/privary04.png" alt="데스크톱 버전에서 개인정보 보호 기능 켜기 및 설정" width="800" />
 </p>
 
 <div align="center">
-터미널 프라이버시 보호 테스트 -- 02
+데스크톱 버전에서 개인정보 보호 기능 켜기 및 설정 -- 02
 </div>
 
 <p align="center">
-  <img src="image/privary02.jpg" alt="프라이버시 보호 테스트 화면" width="800" />
+  <img src="image/privary05.png" alt="데스크톱 버전에서 개인정보 보호 기능 켜기 및 설정" width="800" />
 </p>
 
 <div align="center">
-데스크톱 프라이버시 활성화 및 설정 -- 01
+단말기 프라이버시 보호 테스트
 </div>
 
 <p align="center">
-  <img src="image/privary03.jpg" alt="데스크톱 프라이버시 활성화 및 설정" width="800" />
+  <img src="image/privary06.jpg" alt="단말기 프라이버시 보호 테스트" width="800" />
 </p>
 
 # ❓ 자주 묻는 질문

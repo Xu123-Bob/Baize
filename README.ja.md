@@ -93,36 +93,45 @@
 
 # インタラクティブなインタフェースを示します
 <div align="center">
-白澤 ターミナル起動画面
+白澤 デスクトップ版起動画面--01
 </div>
 
 <p align="center">
-  <img src="image/clipage01.jpg" alt="白澤 CLI 起動画面" width="800" />
+  <img src="image/clipage09.jpg" alt="白澤 デスクトップ版起動画面" width="800" />
 </p>
 
 <div align="center">
-白澤 ターミナル実行画面
+白澤 デスクトップ版起動画面--02
 </div>
 
 <p align="center">
-  <img src="image/clipage03.jpg" alt="白澤 CLI 実行画面" width="800" />
+  <img src="image/clipage10.jpg" alt="白澤 デスクトップ版起動画面" width="800" />
 </p>
 
 <div align="center">
-白澤 デスクトップ版起動画面
+白澤 デスクトップ版の実行画面--01
 </div>
 
 <p align="center">
-  <img src="image/clipage05.jpg" alt="デスクトップ版 起動画面" width="800" />
+  <img src="image/clipage07.jpg" alt="白澤 デスクトップ版の実行画面" width="800" />
 </p>
 
 <div align="center">
-白澤 デスクトップ版実行画面
+白澤 デスクトップ版の実行画面--02
 </div>
 
 <p align="center">
-  <img src="image/clipage06.jpg" alt="デスクトップ版 実行画面" width="800" />
+  <img src="image/clipage08.jpg" alt="白澤 デスクトップ版の実行画面" width="800" />
 </p>
+
+<div align="center">
+白泽 终端启动界面
+</div>
+
+<p align="center">
+  <img src="image/clipage01.jpg" alt="白澤 端末起動画面" width="800" />
+</p>
+
 
 # 多言語インタラクション（ターミナル）
 白澤は**9 言語**をサポートします：中文、English、日本語、한국어、Español、Français、deutsch、русский、العربية。
@@ -288,19 +297,27 @@ TTL 淘汰 : 0
 
 ### テスト例
 <div align="center">
-ターミナルプライバシー保護テスト
+デスクトップ版のプライバシー機能の有効化と設定 -- 01
 </div>
 
 <p align="center">
-  <img src="image/privary02.jpg" alt="プライバシー保護テスト画面" width="800" />
+  <img src="image/privary04.png" alt="デスクトップ版のプライバシー機能の有効化と設定" width="800" />
 </p>
 
 <div align="center">
-デスクトップ版プライバシー有効化と設定
+デスクトップ版のプライバシー機能の有効化と設定 -- 02
 </div>
 
 <p align="center">
-  <img src="image/privary03.jpg" alt="デスクトップ版プライバシー有効化と設定" width="800" />
+  <img src="image/privary05.png" alt="デスクトップ版のプライバシー機能の有効化と設定" width="800" />
+</p>
+
+<div align="center">
+终端隐私保护测试
+</div>
+
+<p align="center">
+  <img src="image/privary06.jpg" alt="端末プライバシー保護テスト" width="800" />
 </p>
 
 # ❓ よくある質問

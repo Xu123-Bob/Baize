@@ -93,35 +93,43 @@ Site statique : https://baize-agent-website.pages.dev/
 
 # Présentation d’interfaces interactives
 <div align="center">
-Écran de démarrage du terminal Baize
+Écran de démarrage de la version bureau de Baize--01
 </div>
 
 <p align="center">
-  <img src="image/clipage01.jpg" alt="Écran de démarrage CLI Baize" width="800" />
+  <img src="image/clipage05.jpg" alt="Écran de démarrage de la version bureau de Baize" width="800" />
 </p>
 
 <div align="center">
-Écran d’exécution du terminal Baize -- 02
+Écran de démarrage de la version bureau de Baize--02
 </div>
 
 <p align="center">
-  <img src="image/clipage03.jpg" alt="Écran d’exécution CLI Baize" width="800" />
+  <img src="image/clipage09.jpg" alt="Écran de démarrage de la version bureau de Baize" width="800" />
 </p>
 
 <div align="center">
-Écran de démarrage de la version bureau -- 01
+Interface d'exécution de la version bureau de Baize--01
 </div>
 
 <p align="center">
-  <img src="image/clipage05.jpg" alt="Écran de démarrage bureau" width="800" />
+  <img src="image/clipage10.jpg" alt="Interface d'exécution de la version bureau de Baize" width="800" />
 </p>
 
 <div align="center">
-Écran d’exécution de la version bureau -- 02
+Interface d'exécution de la version bureau de Baize--02
 </div>
 
 <p align="center">
-  <img src="image/clipage06.jpg" alt="Écran d’exécution bureau" width="800" />
+  <img src="image/clipage08.jpg" alt="Interface d'exécution de la version bureau de Baize" width="800" />
+</p>
+
+<div align="center">
+Interface de démarrage du terminal Baize
+</div>
+
+<p align="center">
+  <img src="image/clipage01.jpg" alt="Interface de démarrage du terminal Baize" width="800" />
 </p>
 
 # Interactions multilingues (terminal)
@@ -288,19 +296,27 @@ TTL 淘汰 : 0
 
 ### Exemples de test
 <div align="center">
-Test de protection de la vie privée terminal -- 02
+Activer et configurer les fonctionnalités de confidentialité sur la version bureau -- 01
 </div>
 
 <p align="center">
-  <img src="image/privary02.jpg" alt="Écran de test de protection de la vie privée" width="800" />
+  <img src="image/privary04.png" alt="Activer et configurer les fonctionnalités de confidentialité sur la version bureau" width="800" />
 </p>
 
 <div align="center">
-Activation et réglages de confidentialité version bureau -- 01
+Activer et configurer les fonctionnalités de confidentialité sur la version bureau -- 02
 </div>
 
 <p align="center">
-  <img src="image/privary03.jpg" alt="Activation et réglages de confidentialité bureau" width="800" />
+  <img src="image/privary05.png" alt="Activer et configurer les fonctionnalités de confidentialité sur la version bureau" width="800" />
+</p>
+
+<div align="center">
+Test de protection de la confidentialité des terminaux
+</div>
+
+<p align="center">
+  <img src="image/privary06.jpg" alt="Test de protection de la confidentialité des terminaux" width="800" />
 </p>
 
 # ❓ FAQ
