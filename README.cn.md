@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="image/logopage02.png" alt="白泽 Baize Logo" width="320" />
+<img src="image/logopage03.png" alt="白泽 Baize Logo" width="320" />
 
 # 白泽 Baize
 

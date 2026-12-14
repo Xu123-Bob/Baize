@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="image/logopage02.png" alt="Baize 로고" width="320" />
+<img src="image/logopage03.png" alt="Baize 로고" width="320" />
 
 # Baize
 
