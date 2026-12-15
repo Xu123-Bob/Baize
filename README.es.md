@@ -97,7 +97,7 @@ Pantalla de inicio de la versión de escritorio de Baize--01
 </div>
 
 <p align="center">
-  <img src="image/clipage09.jpg" alt="Pantalla de inicio de la versión de escritorio de Baize" width="800" />
+  <img src="image/clipage11.png" alt="Pantalla de inicio de la versión de escritorio de Baize" width="800" />
 </p>
 
 <div align="center">
@@ -105,19 +105,11 @@ Pantalla de inicio de la versión de escritorio de Baize--02
 </div>
 
 <p align="center">
-  <img src="image/clipage10.jpg" alt="Pantalla de inicio de la versión de escritorio de Baize" width="800" />
+  <img src="image/clipage12.png" alt="Pantalla de inicio de la versión de escritorio de Baize" width="800" />
 </p>
 
 <div align="center">
 Interfaz de ejecución de la versión de escritorio de Baize--01
-</div>
-
-<p align="center">
-  <img src="image/clipage07.jpg" alt="Interfaz de ejecución de la versión de escritorio de Baize" width="800" />
-</p>
-
-<div align="center">
-Interfaz de ejecución de la versión de escritorio de Baize--02
 </div>
 
 <p align="center">
@@ -130,6 +122,16 @@ Interfaz de inicio del terminal Baize
 
 <p align="center">
   <img src="image/clipage01.jpg" alt="Interfaz de inicio del terminal Baize" width="800" />
+</p>
+
+
+# Rastreo de trazas de llamadas a funciones
+<div align="center">
+Rastreo de trazas de llamadas a funciones--01
+</div>
+
+<p align="center">
+  <img src="image/clipage07.jpg" alt="Rastreo de trazas de llamadas a funciones" width="800" />
 </p>
 
 # Interacción multilingüe (terminal)

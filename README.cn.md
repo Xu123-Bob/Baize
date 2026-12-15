@@ -106,7 +106,7 @@
 </div>
 
 <p align="center">
-  <img src="image/clipage09.jpg" alt="桌面版 启动界面" width="800" />
+  <img src="image/clipage11.png" alt="桌面版 启动界面" width="800" />
 </p>
 
 <div align="center">
@@ -114,19 +114,11 @@
 </div>
 
 <p align="center">
-  <img src="image/clipage10.jpg" alt="桌面版 启动界面" width="800" />
+  <img src="image/clipage12.png" alt="桌面版 启动界面" width="800" />
 </p>
 
 <div align="center">
 白泽 桌面版运行界面--01
-</div>
-
-<p align="center">
-  <img src="image/clipage07.jpg" alt="桌面版 运行界面" width="800" />
-</p>
-
-<div align="center">
-白泽 桌面版运行界面--02
 </div>
 
 <p align="center">
@@ -140,6 +132,18 @@
 <p align="center">
   <img src="image/clipage01.jpg" alt="白泽 CLI 启动界面" width="800" />
 </p>
+
+
+
+# Function Calling轨迹追踪
+<div align="center">
+Function Calling轨迹追踪--01
+</div>
+
+<p align="center">
+  <img src="image/clipage07.jpg" alt="Function Calling轨迹追踪" width="800" />
+</p>
+
 
 # 多语言交互（终端）
 白泽支持**九种语言**：中文、English、日本語、한국어、Español、Français、deutsch、русский、العربية。

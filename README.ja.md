@@ -97,7 +97,7 @@
 </div>
 
 <p align="center">
-  <img src="image/clipage09.jpg" alt="白澤 デスクトップ版起動画面" width="800" />
+  <img src="image/clipage11.png" alt="白澤 デスクトップ版起動画面" width="800" />
 </p>
 
 <div align="center">
@@ -105,7 +105,7 @@
 </div>
 
 <p align="center">
-  <img src="image/clipage10.jpg" alt="白澤 デスクトップ版起動画面" width="800" />
+  <img src="image/clipage12.png" alt="白澤 デスクトップ版起動画面" width="800" />
 </p>
 
 <div align="center">
@@ -113,23 +113,24 @@
 </div>
 
 <p align="center">
-  <img src="image/clipage07.jpg" alt="白澤 デスクトップ版の実行画面" width="800" />
-</p>
-
-<div align="center">
-白澤 デスクトップ版の実行画面--02
-</div>
-
-<p align="center">
   <img src="image/clipage08.jpg" alt="白澤 デスクトップ版の実行画面" width="800" />
 </p>
 
 <div align="center">
-白泽 终端启动界面
+白澤 端末起動画面
 </div>
 
 <p align="center">
   <img src="image/clipage01.jpg" alt="白澤 端末起動画面" width="800" />
+</p>
+
+# Function Callingの軌跡追跡
+<div align="center">
+Function Callingの軌跡追跡--01
+</div>
+
+<p align="center">
+  <img src="image/clipage07.jpg" alt="Function Callingの軌跡追跡" width="800" />
 </p>
 
 

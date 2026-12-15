@@ -97,7 +97,7 @@
 </div>
 
 <p align="center">
-  <img src="image/clipage09.jpg" alt="Экран запуска настольной версии Байцзэ" width="800" />
+  <img src="image/clipage11.png" alt="Экран запуска настольной версии Байцзэ" width="800" />
 </p>
 
 <div align="center">
@@ -105,19 +105,11 @@
 </div>
 
 <p align="center">
-  <img src="image/clipage10.jpg" alt="Экран запуска настольной версии Байцзэ" width="800" />
+  <img src="image/clipage12.png" alt="Экран запуска настольной версии Байцзэ" width="800" />
 </p>
 
 <div align="center">
 Интерфейс рабочего стола BaiZe--01
-</div>
-
-<p align="center">
-  <img src="image/clipage07.jpg" alt="Интерфейс рабочего стола BaiZe" width="800" />
-</p>
-
-<div align="center">
-Интерфейс рабочего стола BaiZe--02
 </div>
 
 <p align="center">
@@ -130,6 +122,15 @@
 
 <p align="center">
   <img src="image/clipage01.jpg" alt="Байцзэ Экран запуска терминала" width="800" />
+</p>
+
+# Отслеживание вызовов функций
+<div align="center">
+Отслеживание вызовов функций--01
+</div>
+
+<p align="center">
+  <img src="image/clipage07.jpg" alt="Отслеживание вызовов функций" width="800" />
 </p>
 
 # Многоязычное взаимодействие (терминал)

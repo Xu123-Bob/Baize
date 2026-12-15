@@ -97,7 +97,7 @@ The startup interface of Baize Desktop version--01
 </div>
 
 <p align="center">
-  <img src="image/clipage09.jpg" alt="The startup interface of Baize Desktop version" width="800" />
+  <img src="image/clipage11.png" alt="The startup interface of Baize Desktop version" width="800" />
 </p>
 
 <div align="center">
@@ -105,19 +105,11 @@ The startup interface of Baize Desktop version--02
 </div>
 
 <p align="center">
-  <img src="image/clipage10.jpg" alt="The startup interface of Baize Desktop version" width="800" />
+  <img src="image/clipage12.png" alt="The startup interface of Baize Desktop version" width="800" />
 </p>
 
 <div align="center">
 The running interface of the Baize desktop version--01
-</div>
-
-<p align="center">
-  <img src="image/clipage07.jpg" alt="The running interface of the Baize desktop version" width="800" />
-</p>
-
-<div align="center">
-The running interface of the Baize desktop version--02
 </div>
 
 <p align="center">
@@ -130,6 +122,15 @@ The startup interface of the Baize terminal
 
 <p align="center">
   <img src="image/clipage01.jpg" alt="The startup interface of the Baize terminal" width="800" />
+</p>
+
+# Function Calling Trace Tracking
+<div align="center">
+Function Calling Trace Tracking--01
+</div>
+
+<p align="center">
+  <img src="image/clipage07.jpg" alt="Function Calling Trace Tracking" width="800" />
 </p>
 
 # Multilingual Interaction (Terminal)

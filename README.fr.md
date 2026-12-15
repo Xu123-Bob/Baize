@@ -97,7 +97,7 @@ Site statique : https://baize-agent-website.pages.dev/
 </div>
 
 <p align="center">
-  <img src="image/clipage05.jpg" alt="Écran de démarrage de la version bureau de Baize" width="800" />
+  <img src="image/clipage11.png" alt="Écran de démarrage de la version bureau de Baize" width="800" />
 </p>
 
 <div align="center">
@@ -105,19 +105,11 @@ Site statique : https://baize-agent-website.pages.dev/
 </div>
 
 <p align="center">
-  <img src="image/clipage09.jpg" alt="Écran de démarrage de la version bureau de Baize" width="800" />
+  <img src="image/clipage12.png" alt="Écran de démarrage de la version bureau de Baize" width="800" />
 </p>
 
 <div align="center">
 Interface d'exécution de la version bureau de Baize--01
-</div>
-
-<p align="center">
-  <img src="image/clipage10.jpg" alt="Interface d'exécution de la version bureau de Baize" width="800" />
-</p>
-
-<div align="center">
-Interface d'exécution de la version bureau de Baize--02
 </div>
 
 <p align="center">
@@ -130,6 +122,15 @@ Interface de démarrage du terminal Baize
 
 <p align="center">
   <img src="image/clipage01.jpg" alt="Interface de démarrage du terminal Baize" width="800" />
+</p>
+
+# Suivi des traces d'appel de fonction
+<div align="center">
+Suivi des traces d'appel de fonction--01
+</div>
+
+<p align="center">
+  <img src="image/clipage07.jpg" alt="Suivi des traces d'appel de fonction" width="800" />
 </p>
 
 # Interactions multilingues (terminal)

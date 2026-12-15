@@ -97,7 +97,7 @@
 </div>
 
 <p align="center">
-  <img src="image/clipage09.jpg" alt="백택 데스크톱 버전 시작 화면" width="800" />
+  <img src="image/clipage11.png" alt="백택 데스크톱 버전 시작 화면" width="800" />
 </p>
 
 <div align="center">
@@ -105,19 +105,11 @@
 </div>
 
 <p align="center">
-  <img src="image/clipage10.jpg" alt="백택 데스크톱 버전 시작 화면" width="800" />
+  <img src="image/clipage12.png" alt="백택 데스크톱 버전 시작 화면" width="800" />
 </p>
 
 <div align="center">
 백저 데스크톱 버전 실행 화면--01
-</div>
-
-<p align="center">
-  <img src="image/clipage07.jpg" alt="백저 데스크톱 버전 실행 화면" width="800" />
-</p>
-
-<div align="center">
-백저 데스크톱 버전 실행 화면--02
 </div>
 
 <p align="center">
@@ -130,6 +122,15 @@
 
 <p align="center">
   <img src="image/clipage01.jpg" alt="바이저 터미널 시작 화면" width="800" />
+</p>
+
+# Function Calling 추적
+<div align="center">
+Function Calling 추적--01
+</div>
+
+<p align="center">
+  <img src="image/clipage07.jpg" alt="Function Calling 추적" width="800" />
 </p>
 
 # 다국어 상호작용(터미널)
