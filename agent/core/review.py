@@ -1,0 +1,537 @@
+"""
+项目审查报告生成模块。
+
+在 Baize agent 完成任务后，若判定为编程/代码类任务，
+自动生成一份详细的代码项目审查报告并落盘：
+  - 中文文件名
+  - 同时产出 .md 和 .docx
+  - 存放在执行任务的工作目录
+
+设计要点：
+  - 独立于主对话（不污染 SESSION_HISTORY）
+  - 只使用只读工具（run_read / run_glob / run_grep / task_list / check_background）
+  - 工具执行器由调用方注入，避免与 Baize.py 强耦合，便于单测
+  - 失败不阻断主流程（异常内部捕获，返回 None）
+  - .docx 优先用 python-docx；若未安装/出错，自动回退到纯标准库实现（零依赖）
+"""
+from __future__ import annotations
+
+import json
+import re
+import zipfile
+from pathlib import Path
+from typing import Callable, Optional
+from xml.sax.saxutils import escape as _xml_escape
+
+from agent.core.history import _msg_to_dict
+
+
+# ==================== 只读工具白名单 ====================
+REVIEW_TOOL_NAMES = frozenset({
+    "run_read",
+    "run_glob",
+    "run_grep",
+    "task_list",
+    "check_background",
+})
+
+# 视为"写入操作"的工具（用于判定是否为编程任务）
+_WRITE_TOOL_NAMES = frozenset({"run_write", "run_edit"})
+
+
+# ==================== 提示词 ====================
+REVIEW_SYSTEM_PROMPT = """你是白泽（Baize）的**项目审查分析师**。
+
+## 任务背景
+
+刚刚有一个编程/代码任务完成了。你需要深入分析项目，生成一份**详细的代码审查报告**，
+帮助开发者进行后续的维护与更新。
+
+## 报告必须覆盖以下 5 个部分
+
+### 1. 项目概览
+- 项目类型（Web 应用 / CLI 工具 / 库 / 数据处理脚本 / 等）
+- 主要编程语言
+- 文件统计（总文件数、代码文件数、配置/文档文件数）
+- 项目结构的整体描述
+
+### 2. 目录结构
+- 用树形结构展示关键目录和文件
+- 每个目录/文件的一句话说明
+
+### 3. 模块与代码详解（**核心部分，必须细化**）
+对每个主要代码文件：
+- **每个 class**：职责、关键属性、关键方法、与其他 class 的关系
+- **每个 def/函数**：实际功能、参数含义、返回值、关键逻辑、被谁调用
+- **模块之间的逻辑关系**：
+  - 调用链（谁调用谁，从入口到叶子）
+  - 数据流（数据如何传递、变换）
+  - 依赖关系（谁 import 谁）
+- **关键逻辑段落给出代码片段引用**（带行号，格式如 `file.py:42-55`）
+
+### 4. 环境配置说明（**必须解释"为什么"**）
+- 依赖文件（requirements.txt / package.json / pyproject.toml / setup.py 等）
+- 配置文件（.env / config.* / mcp_config.json / .gitignore 等）
+- 环境变量及用途
+- **结合项目结构推断这样配置的原因**（如：为什么用这个依赖、为什么有这些环境变量）
+- 启动方式与入口（`python main.py` / `npm run dev` / 等）
+
+### 5. 维护建议
+- 已知问题：潜在 bug、代码异味、TODO/FIXME/XXX 注释
+- 扩展点：易于扩展的位置（如插件接口、配置驱动）
+- 注意事项：容易踩的坑（如隐含依赖、顺序敏感、平台限制）
+
+## 你可以使用的工具（**只读**）
+
+- `run_glob`：列出文件（支持 `**` 递归）
+- `run_grep`：在文件中搜索文本（支持正则）
+- `run_read`：读取文件（可限制行数）
+- `task_list`：查看当前任务列表（了解任务上下文）
+- `check_background`：查看后台任务状态
+
+## 建议的分析步骤
+
+1. `run_glob` 列出项目文件结构（`**/*`）
+2. 识别主要代码文件、配置文件、文档
+3. `run_grep` 搜索 `class ` / `def `（Python）或 `function ` / `class `（JS/TS）
+4. `run_read` 读取每个主要文件（大文件可分段读取）
+5. `run_read` 读取配置文件（requirements.txt / package.json / .env 等）
+6. 综合分析，生成报告
+
+## 输出格式
+
+**请只输出 Markdown 格式的报告**，不要有额外的解释性文字。
+一级标题固定为 `# 项目审查报告`。
+
+## 注意事项
+
+- 报告使用**简体中文**
+- **不要修改任何文件**（你只有只读工具）
+- 对超大文件可只读取前几段，避免上下文爆炸
+- 如果某个文件是自动生成的（如 lock 文件），可跳过
+- 如果发现 TODO/FIXME/XXX，必须在"维护建议"中指出
+- 如果项目没有明显的配置文件，要明确说明这一点
+"""
+
+
+def build_review_user_prompt(workspace: Path, task_summary: str = "") -> str:
+    parts = [f"项目路径：`{workspace}`"]
+    if task_summary:
+        parts.append(f"\n### 刚刚完成的任务摘要\n\n{task_summary}")
+    parts.append(
+        "\n请使用可用工具探索项目，然后生成一份详细的审查报告。"
+        "\n\n**请直接输出 Markdown 报告内容**（不要包含 \"以下是报告\" 之类的引导语）。"
+    )
+    return "\n".join(parts)
+
+
+# ==================== 任务类型判断 ====================
+def is_coding_task(messages: list) -> bool:
+    """判断对话是否为编程/代码任务（保守：以写入过文件为准）。"""
+    for m in messages:
+        if not isinstance(m, dict) or m.get("role") != "assistant":
+            continue
+        for tc in m.get("tool_calls") or []:
+            if not isinstance(tc, dict):
+                continue
+            name = ((tc.get("function") or {}).get("name") or "")
+            if name in _WRITE_TOOL_NAMES:
+                return True
+    return False
+
+
+def count_write_ops(messages: list) -> int:
+    """统计对话中的写入操作次数，用于避免重复生成报告。"""
+    count = 0
+    for m in messages:
+        if not isinstance(m, dict) or m.get("role") != "assistant":
+            continue
+        for tc in m.get("tool_calls") or []:
+            name = (((tc or {}).get("function") or {}).get("name") or "")
+            if name in _WRITE_TOOL_NAMES:
+                count += 1
+    return count
+
+
+def extract_task_summary(messages: list, max_chars: int = 2500) -> str:
+    """从对话历史中提取任务摘要（首条 user 需求 + 最后一条 assistant 最终答复）。"""
+    user_msgs: list[str] = []
+    final_answer = ""
+
+    for m in messages:
+        if not isinstance(m, dict):
+            continue
+        role = m.get("role")
+        content = m.get("content")
+        if role == "user" and isinstance(content, str) and content.strip():
+            user_msgs.append(content.strip())
+        elif role == "assistant" and isinstance(content, str) and content.strip():
+            if not m.get("tool_calls"):
+                final_answer = content.strip()
+
+    parts: list[str] = []
+    if user_msgs:
+        first = user_msgs[0]
+        if len(first) > 800:
+            first = first[:800] + "..."
+        parts.append(f"**原始需求**：{first}")
+    if final_answer:
+        ans = final_answer
+        if len(ans) > 800:
+            ans = ans[:800] + "..."
+        parts.append(f"**最终回答摘要**：{ans}")
+
+    summary = "\n\n".join(parts)
+    if len(summary) > max_chars:
+        summary = summary[:max_chars] + "\n... (truncated)"
+    return summary
+
+
+# ==================== Markdown → .docx 转换 ====================
+
+def markdown_to_docx(md_text: str, output_path: Path) -> bool:
+    """将 Markdown 文本转换为 .docx 文件。
+
+    优先 python-docx（样式丰富）；
+    若未安装或出现任何异常，自动回退到纯标准库实现（零依赖，基础样式）。
+
+    返回：是否成功写入。
+    """
+    if not md_text:
+        return False
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+
+    # 1) 优先 python-docx
+    try:
+        return _markdown_to_docx_lib(md_text, output_path)
+    except ImportError:
+        pass
+    except Exception:
+        pass
+
+    # 2) 回退：纯标准库
+    try:
+        return _markdown_to_docx_stdlib(md_text, output_path)
+    except Exception:
+        return False
+
+
+def _markdown_to_docx_lib(md_text: str, output_path: Path) -> bool:
+    """使用 python-docx 转换（需 `pip install python-docx`）。"""
+    from docx import Document
+    from docx.shared import Pt
+
+    doc = Document()
+
+    lines = md_text.split("\n")
+    in_code_block = False
+    code_lines: list[str] = []
+
+    def _flush_code_block() -> None:
+        if not code_lines:
+            return
+        for code_line in code_lines:
+            p = doc.add_paragraph()
+            run = p.add_run(code_line if code_line else " ")
+            run.font.name = "Courier New"
+            run.font.size = Pt(9)
+
+    for line in lines:
+        # 代码块开关
+        if line.lstrip().startswith("```"):
+            if not in_code_block:
+                in_code_block = True
+                code_lines = []
+            else:
+                _flush_code_block()
+                code_lines = []
+                in_code_block = False
+            continue
+
+        if in_code_block:
+            code_lines.append(line)
+            continue
+
+        # 标题
+        if line.startswith("### "):
+            doc.add_heading(line[4:].strip(), level=3)
+        elif line.startswith("## "):
+            doc.add_heading(line[3:].strip(), level=2)
+        elif line.startswith("# "):
+            doc.add_heading(line[2:].strip(), level=1)
+        # 分隔线
+        elif line.strip() in ("---", "***", "___"):
+            pass
+        # 空行
+        elif not line.strip():
+            pass
+        # 无序列表
+        elif line.lstrip().startswith(("- ", "* ")):
+            text = line.lstrip()[2:]
+            try:
+                doc.add_paragraph(text, style="List Bullet")
+            except KeyError:
+                doc.add_paragraph("• " + text)
+        # 有序列表
+        elif re.match(r"^\s*\d+\.\s", line):
+            text = re.sub(r"^\s*\d+\.\s+", "", line)
+            try:
+                doc.add_paragraph(text, style="List Number")
+            except KeyError:
+                doc.add_paragraph(text)
+        # 普通段落
+        else:
+            doc.add_paragraph(line)
+
+    # 未闭合的代码块也写出
+    if in_code_block:
+        _flush_code_block()
+
+    doc.save(str(output_path))
+    return True
+
+
+def _markdown_to_docx_stdlib(md_text: str, output_path: Path) -> bool:
+    """纯标准库构造 docx（零依赖）。支持标题、段落、列表、代码块的基础样式。"""
+    # ---- 1) 解析 markdown 成 (style, text) 序列 ----
+    paragraphs: list[tuple[str, str]] = []
+    in_code_block = False
+    code_lines: list[str] = []
+
+    for line in md_text.split("\n"):
+        if line.lstrip().startswith("```"):
+            if not in_code_block:
+                in_code_block = True
+                code_lines = []
+            else:
+                paragraphs.append(("code", "\n".join(code_lines)))
+                in_code_block = False
+                code_lines = []
+            continue
+
+        if in_code_block:
+            code_lines.append(line)
+            continue
+
+        if line.startswith("### "):
+            paragraphs.append(("h3", line[4:].strip()))
+        elif line.startswith("## "):
+            paragraphs.append(("h2", line[3:].strip()))
+        elif line.startswith("# "):
+            paragraphs.append(("h1", line[2:].strip()))
+        elif line.strip() in ("---", "***", "___"):
+            continue
+        elif not line.strip():
+            continue
+        elif line.lstrip().startswith(("- ", "* ")):
+            paragraphs.append(("bullet", line.lstrip()[2:]))
+        elif re.match(r"^\s*\d+\.\s", line):
+            paragraphs.append(("number", re.sub(r"^\s*\d+\.\s+", "", line)))
+        else:
+            paragraphs.append(("p", line))
+
+    if in_code_block and code_lines:
+        paragraphs.append(("code", "\n".join(code_lines)))
+
+    # ---- 2) 构造 word/document.xml 片段 ----
+    body_parts: list[str] = []
+    for style, text in paragraphs:
+        # 保留换行（用 <w:br/> 表示）
+        text_xml_parts: list[str] = []
+        for idx, tl in enumerate(text.split("\n")):
+            if idx > 0:
+                text_xml_parts.append("<w:br/>")
+            text_xml_parts.append(_xml_escape(tl))
+        text_xml = "".join(text_xml_parts)
+
+        # 样式映射
+        if style == "h1":
+            ppr = '<w:pStyle w:val="Heading1"/>'
+            rpr = '<w:b/><w:sz w:val="48"/>'
+        elif style == "h2":
+            ppr = '<w:pStyle w:val="Heading2"/>'
+            rpr = '<w:b/><w:sz w:val="36"/>'
+        elif style == "h3":
+            ppr = '<w:pStyle w:val="Heading3"/>'
+            rpr = '<w:b/><w:sz w:val="28"/>'
+        elif style == "code":
+            ppr = ""
+            rpr = ('<w:rFonts w:ascii="Courier New" w:hAnsi="Courier New"/>'
+                   '<w:sz w:val="18"/>')
+        elif style == "bullet":
+            ppr = ""
+            rpr = ""
+            text_xml = "• " + text_xml
+        else:
+            ppr = ""
+            rpr = ""
+
+        p_xml = "<w:p>"
+        if ppr:
+            p_xml += f"<w:pPr>{ppr}</w:pPr>"
+        p_xml += "<w:r>"
+        if rpr:
+            p_xml += f"<w:rPr>{rpr}</w:rPr>"
+        p_xml += f'<w:t xml:space="preserve">{text_xml}</w:t>'
+        p_xml += "</w:r></w:p>"
+        body_parts.append(p_xml)
+
+    document_xml = (
+        '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+        '<w:document '
+        'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">'
+        "<w:body>" + "".join(body_parts) + "</w:body></w:document>"
+    )
+
+    content_types_xml = (
+        '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+        '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'
+        '<Default Extension="rels" '
+        'ContentType="application/vnd.openxmlformats-package.relationships+xml"/>'
+        '<Default Extension="xml" ContentType="application/xml"/>'
+        '<Override PartName="/word/document.xml" '
+        'ContentType="application/vnd.openxmlformats-officedocument.'
+        'wordprocessingml.document.main+xml"/>'
+        "</Types>"
+    )
+
+    rels_xml = (
+        '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+        '<Relationships '
+        'xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+        '<Relationship Id="rId1" '
+        'Type="http://schemas.openxmlformats.org/officeDocument/2006/'
+        'relationships/officeDocument" '
+        'Target="word/document.xml"/>'
+        "</Relationships>"
+    )
+
+    with zipfile.ZipFile(output_path, "w", zipfile.ZIP_DEFLATED) as zf:
+        zf.writestr("[Content_Types].xml", content_types_xml)
+        zf.writestr("_rels/.rels", rels_xml)
+        zf.writestr("word/document.xml", document_xml)
+
+    return True
+
+
+# ==================== 报告生成主函数 ====================
+def generate_project_review(
+    *,
+    workspace: Path,
+    send_fn: Callable,
+    tool_executor: Callable[[str, dict], str],
+    tools: list,
+    task_summary: str = "",
+    md_output_path: Optional[Path] = None,
+    docx_output_path: Optional[Path] = None,
+    max_rounds: int = 25,
+    callback: Optional[Callable] = None,
+) -> Optional[dict]:
+    """生成项目审查报告并落盘（同时产出 .md 与 .docx）。
+
+    返回：
+      成功：{
+          "md_path": Path,
+          "docx_path": Optional[Path],   # None 表示 docx 生成失败
+          "report_text": str,            # 原始 Markdown 文本
+      }
+      失败：None（异常已内部捕获并打印）
+    """
+    def _emit(level: str, content: str) -> None:
+        if callback:
+            try:
+                callback(level, {"content": content})
+                return
+            except Exception:
+                pass
+        print(content)
+
+    _emit("system", "[审查报告] 开始生成项目审查报告…")
+
+    messages: list[dict] = [
+        {"role": "system", "content": REVIEW_SYSTEM_PROMPT},
+        {"role": "user", "content": build_review_user_prompt(workspace, task_summary)},
+    ]
+
+    final_report: Optional[str] = None
+
+    try:
+        for round_idx in range(max_rounds):
+            response = send_fn(messages, tools=tools)
+            msg = response.choices[0].message
+            msg_dict = _msg_to_dict(msg)
+            messages.append(msg_dict)
+
+            tool_calls = msg_dict.get("tool_calls") or []
+            if not tool_calls:
+                content = msg_dict.get("content") or ""
+                if content.strip():
+                    final_report = content
+                break
+
+            _emit("system",
+                  f"[审查报告] 第 {round_idx + 1} 轮：执行 {len(tool_calls)} 个工具调用…")
+
+            for tc in tool_calls:
+                tc_id = tc.get("id", "")
+                fn = tc.get("function") or {}
+                name = fn.get("name", "")
+                args_str = fn.get("arguments", "{}")
+                try:
+                    args = json.loads(args_str) if isinstance(args_str, str) else (args_str or {})
+                except Exception:
+                    args = {}
+
+                try:
+                    result = tool_executor(name, args)
+                except Exception as e:
+                    result = f"Error: {type(e).__name__}: {e}"
+
+                if isinstance(result, str) and len(result) > 20000:
+                    result = result[:20000] + "\n... (truncated)"
+
+                messages.append({
+                    "role": "tool",
+                    "tool_call_id": tc_id,
+                    "content": result,
+                })
+        else:
+            _emit("system",
+                  f"[审查报告] 达到最大轮数 ({max_rounds})，尝试从历史中提取内容…")
+            for m in reversed(messages):
+                if m.get("role") == "assistant" and isinstance(m.get("content"), str):
+                    final_report = m["content"]
+                    break
+
+        if not final_report:
+            _emit("system", "[审查报告] 未生成有效报告，跳过落盘。")
+            return None
+
+        # ---- 落盘：Markdown ----
+        if md_output_path is None:
+            md_output_path = workspace / "项目审查报告.md"
+        md_output_path.parent.mkdir(parents=True, exist_ok=True)
+        md_output_path.write_text(final_report, encoding="utf-8")
+        _emit("system", f"[审查报告] Markdown 已保存：{md_output_path}")
+
+        # ---- 落盘：Word ----
+        if docx_output_path is None:
+            docx_output_path = workspace / "项目审查报告.docx"
+        docx_path: Optional[Path]
+        if markdown_to_docx(final_report, docx_output_path):
+            docx_path = docx_output_path
+            _emit("system", f"[审查报告] Word 已保存：{docx_output_path}")
+        else:
+            docx_path = None
+            _emit("system",
+                  "[审查报告] Word 生成失败（可尝试 `pip install python-docx` 后重试）。")
+
+        return {
+            "md_path": md_output_path,
+            "docx_path": docx_path,
+            "report_text": final_report,
+        }
+
+    except Exception as e:
+        _emit("system", f"[审查报告] 生成失败：{type(e).__name__}: {e}")
+        return None
