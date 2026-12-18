@@ -57,7 +57,7 @@
 
 A security assistant for VibeCoding, inspired by a Chinese mythical beast.
 
-**An open-source Coding Agent with strong privacy protection and multilingual interaction. It supports multiple backends (DeepSeek / OpenAI-compatible / Zhipu / Tongyi / Kimi / local Ollama) and provides tool calling, skill loading, subagent delegation, context compression, secure sandboxing, and more.**
+**An open-source Coding Agent with strong privacy protection and project auditing capabilities, supporting multiple backends (DeepSeek / OpenAI-compatible / Zhipu / Tongyi / Kimi / local Ollama), with complete capabilities including tool calling, skill loading, sub-agent delegation, context compression, secure sandbox, and multilingual interaction.**
 
 **The desktop product is now available on the Microsoft Store.**
 
@@ -69,6 +69,13 @@ A security assistant for VibeCoding, inspired by a Chinese mythical beast.
 - **Injection resistance**: Placeholders use 64-bit cryptographic random tokens and cannot be enumerated, forged, or replayed. Old placeholders become invalid immediately after switching sessions.
 - **Multiple ways to enable privacy protection**: Use natural language in the command line, or use the more precise `/privacy` command.
 - **Local agent**: No remote database. Runs fully locally and does not collect user information.
+
+# Project Audit Capabilities
+- **Function Calling Trace Tracking**: The desktop version of Baize Agent displays the execution trace of Function Calling during tool execution, allowing developers to understand, learn, and track the process.
+- **Automatic Audit of Code and Development Tasks**: Accurately locate and explain all `class`, `def`, function logic, environment configuration, and other content in code generation and modification. *Helps developers with project review, responsibility allocation, and later maintenance*.
+- **Two Presentation Formats for Audit Reports**: The final audit results are stored in the task working directory in `.docx` and `.md` formats.
+- **Two Ways to Enable**: After code and development tasks are completed, `review.py` is automatically called to audit the code. It can also be manually executed via the `/review` command.
+- **Agent Behavior Trace Tracking**: Terminal sessions generate `.baize_session`, which contains Agent session traces and log files. Desktop JSON-format Agent session traces are stored in the `.baize_desktop_sessions` folder.
 
 # Features
 - **Multiple backends**: DeepSeek, any OpenAI-compatible API (GLM / Qwen / Kimi / OpenAI), and local Ollama with one-click switching.
@@ -84,6 +91,7 @@ A security assistant for VibeCoding, inspired by a Chinese mythical beast.
 - **Secure sandbox**: Command whitelist, path escape detection, dangerous command blocking, sensitive file protection, script injection interception.
 - **Black-gold themed terminal**: Adaptive CJK width, syntax highlighting, diff coloring, thinking folding.
 - **Desktop version available**: Baize Agent desktop is available on the Microsoft Store for direct download.
+- **Code Development Project Audit**: After a code development project is completed, a project audit report is automatically generated to help developers with subsequent maintenance, responsibility allocation, and project review.
 
 # Product Introduction
 Static website: https://baize-agent-website.pages.dev/
@@ -360,6 +368,17 @@ A: If privacy redaction is enabled (`/privacy on`), tool results are automatical
 - Q: Why does Baize become slower and use more tokens after adding SPSS/SQL?
 A: Because tool definitions exposed by MCP servers are sent to the LLM in every conversation round. SPSS has 60+ tools, adding about 6000–12000 tokens of fixed overhead. If your common workflows do not involve SPSS, set its `enabled` to `false` and turn it on when needed.
 
+<pre>
+██████╗  █████╗ ██╗███████╗███████╗
+██████║ ██╔══██╗██║╚══███╔╝██╔════╝
+██╔══██╗███████║██║  ███╔╝ █████╗  
+██╔══██║██╔══██║██║ ███╔╝  ██╔══╝  
+██████╔╝██║  ██║██║███████╗███████╗
+██████╔╝██║  ██║██║███████╗███████║
+╚═════╝ ╚═╝  ╚═╝╚═╝╚══════╝╚══════╝
+╚═════╝ ╚═╝  ╚═╝╚═╝╚══════╝╚══════╝
+</pre>
+
 # 🤝 Contributing
 Issues and PRs are welcome. Please read CONTRIBUTOR.md before submitting a PR.
 
@@ -401,3 +420,4 @@ If Baize is useful to you, sponsorship is welcome. Independent development takes
 </p>
 
 <p align="center">Scan the Douyin QR code to follow</p>
+

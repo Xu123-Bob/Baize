@@ -57,7 +57,7 @@
 
 Un asistente de seguridad para VibeCoding inspirado en una criatura mítica china.
 
-**Un Coding Agent de código abierto con fuerte protección de la privacidad e interacción multilingüe. Admite múltiples backends (DeepSeek / compatible con OpenAI / Zhipu / Tongyi / Kimi / Ollama local) y ofrece llamadas a herramientas, carga de habilidades, delegación a subagentes, compresión de contexto, sandbox seguro y más.**
+**Un Coding Agent de código abierto con sólidas capacidades de protección de la privacidad y auditoría de proyectos, compatible con múltiples backends (DeepSeek / compatible con OpenAI / Zhipu / Tongyi / Kimi / Ollama local), y con capacidades completas como llamadas a herramientas, carga de habilidades, delegación a subagentes, compresión de contexto, sandbox seguro e interacción multilingüe.**
 
 **El producto de escritorio ya está disponible en Microsoft Store.**
 
@@ -69,6 +69,13 @@ Un asistente de seguridad para VibeCoding inspirado en una criatura mítica chin
 - **Resistencia a inyección**：los marcadores usan tokens aleatorios criptográficos de 64 bits, no enumerables, no falsificables y no reutilizables; los marcadores antiguos se invalidan inmediatamente al cambiar de sesión.
 - **Varias formas de activar la protección**：mediante lenguaje natural en la línea de comandos o con el comando más preciso `/privacy`.
 - **Agente local**：sin base de datos remota, ejecución totalmente local y sin recopilar información del usuario.
+
+# Capacidades de auditoría de proyectos
+- **Seguimiento de trazas de Function Calling**: La versión de escritorio de Baize Agent muestra la traza de ejecución de Function Calling durante la ejecución de herramientas, para que los desarrolladores puedan comprender, aprender y seguir el proceso.
+- **Auditoría automática de código y tareas de desarrollo**: Localiza y explica con precisión todos los `class`, `def`, la lógica de funciones, la configuración del entorno y otros contenidos en la generación y modificación de código. *Ayuda a los desarrolladores en la revisión de proyectos, la asignación de responsabilidades y el mantenimiento posterior*.
+- **Dos formatos de presentación de informes de auditoría**: Los resultados finales de la auditoría se almacenan en el directorio de trabajo de la tarea en formatos `.docx` y `.md`.
+- **Dos formas de activación**: Una vez finalizadas las tareas de código y desarrollo, se llama automáticamente a `review.py` para auditar el código. También se puede ejecutar manualmente mediante el comando `/review`.
+- **Seguimiento de trazas de comportamiento del Agent**: Las sesiones de terminal generan `.baize_session`, que contiene las trazas de sesión del Agent y archivos de registro. Las trazas de sesión del Agent en formato JSON de la versión de escritorio se almacenan en la carpeta `.baize_desktop_sessions`.
 
 # Características
 - **Soporte de múltiples backends**：DeepSeek, cualquier API compatible con OpenAI (GLM / Qwen / Kimi / OpenAI) y Ollama local, cambio con un clic.
@@ -84,6 +91,7 @@ Un asistente de seguridad para VibeCoding inspirado en una criatura mítica chin
 - **Sandbox seguro**：lista blanca de comandos, detección de escape de rutas, bloqueo de comandos peligrosos, protección de archivos sensibles, interceptación de inyección de scripts.
 - **Terminal con tema negro-dorado**：ancho CJK adaptable, resaltado de sintaxis, coloreado de diffs, plegado de pensamientos.
 - **Versión de escritorio descargable**：Baize Agent Desktop está disponible en Microsoft Store.
+- **Auditoría de proyectos de desarrollo de código**: Al finalizar un proyecto de desarrollo de código, se genera automáticamente un informe de auditoría del proyecto para ayudar a los desarrolladores en el mantenimiento posterior, la asignación de responsabilidades y la revisión del proyecto.
 
 # Presentación del producto
 Sitio estático: https://baize-agent-website.pages.dev/
@@ -361,6 +369,17 @@ R：Si la redacción de privacidad está activada (`/privacy on`), los resultado
 - P：¿Por qué Baize va más lento y usa más tokens tras añadir SPSS/SQL?
 R：Porque las definiciones de herramientas expuestas por los servidores MCP se envían al LLM en cada ronda. SPSS tiene 60+ herramientas, lo que añade unos 6000–12000 tokens de sobrecoste fijo. Si tus flujos habituales no usan SPSS, pon `enabled` en `false` y actívalo cuando lo necesites.
 
+<pre>
+██████╗  █████╗ ██╗███████╗███████╗
+██████║ ██╔══██╗██║╚══███╔╝██╔════╝
+██╔══██╗███████║██║  ███╔╝ █████╗  
+██╔══██║██╔══██║██║ ███╔╝  ██╔══╝  
+██████╔╝██║  ██║██║███████╗███████╗
+██████╔╝██║  ██║██║███████╗███████║
+╚═════╝ ╚═╝  ╚═╝╚═╝╚══════╝╚══════╝
+╚═════╝ ╚═╝  ╚═╝╚═╝╚══════╝╚══════╝
+</pre>
+
 # 🤝 Contribución
 Se aceptan Issues y PR. Lee CONTRIBUTOR.md antes de enviar un PR.
 
@@ -402,3 +421,4 @@ Si Baize te resulta útil, se agradece el patrocinio. El desarrollo independient
 </p>
 
 <p align="center">Escanea el código QR de Douyin para seguir</p>
+

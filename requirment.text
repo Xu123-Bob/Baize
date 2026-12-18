@@ -1,13 +1,32 @@
-openai
-httpx
-tenacity
-python-dotenv
-duckduckgo-search
-requests
-beautifulsoup4
-psutil
-wcwidth
-rich
-pillow
-mcp
+# ==================== Baize 核心依赖 ====================
+# 这些是 Baize.py 中直接 import 或调用的库
+
+# LLM API 客户端（send_messages 中调用 client.chat.completions.create）
+openai>=1.0.0
+
+# 网络请求（run_webfetch 工具使用）
+requests>=2.31.0
+
+# HTML 解析（run_webfetch 提取网页纯文本）
+beautifulsoup4>=4.12.0
+
+# 网络搜索（web_search 工具）
+duckduckgo-search>=8.0.0
+
+# 重试机制（send_messages 上的 @retry 装饰器）
+tenacity>=8.0.0
+
+# 终端中文宽度计算（ui_theme 的 framed_print / 表格对齐）
+wcwidth>=0.2.0
+
+# 交互式命令行界面（prompt_toolkit 是 Baize 交互体验的核心）
 prompt_toolkit>=3.0.0
+
+# ==================== MCP 生态依赖 ====================
+# mcp_client.py 中使用
+mcp>=1.0.0
+
+# ==================== 审查报告模块依赖 ====================
+# agent/core/review.py 生成 .docx 时优先使用 python-docx
+# 未安装时自动回退到纯标准库实现，不装也能工作
+python-docx>=1.0.0
