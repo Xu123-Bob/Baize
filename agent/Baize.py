@@ -59,6 +59,13 @@ from agent.ui_theme import (llm_status,render_thinking, render_answer, render_to
 from tenacity import (retry,stop_after_attempt,wait_exponential,retry_if_exception_type,before_sleep_log)
 import logging
 from typing import Optional
+from agent.core.review import (
+    is_coding_task,
+    count_write_ops,
+    extract_task_summary,
+    generate_project_review as _generate_review_impl,
+    REVIEW_TOOL_NAMES,
+)
 
 
 # ==================== Windows 终端编码兜底 ====================
@@ -103,6 +110,18 @@ PRIVACY = PrivacySanitizer(mode=MODE_OFF)
 #   True  → save_session / auto_compact / hook_audit_log 落盘前脱敏（推荐）
 #   False → 保持原行为（落盘含明文，仅调试/迁移旧数据时短暂使用）
 PERSIST_REDACT_ENABLED = True
+# ==================== 项目审查报告配置 ====================
+# 任务完成后自动生成项目审查报告（仅对编程任务生效）
+#   True  → 任务结束（最终答案）时自动生成（同时产出 .md 和 .docx）
+#   False → 不生成（可用 /review 命令手动触发）
+AUTO_REVIEW_ENABLED = True
+# 审查报告落盘文件名（中文名，位于执行任务的工作目录）
+REVIEW_REPORT_FILENAME_MD   = "项目审查报告.md"
+REVIEW_REPORT_FILENAME_DOCX = "项目审查报告.docx"
+# 审查报告生成的最大工具调用轮数（防止无限探索）
+REVIEW_MAX_ROUNDS = 25
+# 上次生成报告时累计的写入操作数（防止同一轮对话反复触发）
+_REVIEW_STATE: dict = {"last_write_count": 0}
 # 用于存储历史思考内容和工具调用（供 /show 命令使用）
 HISTORY_THOUGHTS = []
 HISTORY_TOOL_CALLS = []   # 每个元素为 {'name': str, 'args': str, 'result': str}
@@ -2884,6 +2903,7 @@ def _are_todos_completed() -> bool:
 
 
 
+
 # Agent Loop --- 支持输出回调
 def agent_loop(messages, output_callback=None):
     """
@@ -3445,7 +3465,7 @@ def main():
     # ══════════════════════════════════════════════════════════════
     global ACTIVE_SKILL,SESSION_HISTORY
     # ---------- 新增启动标语 ----------
-    print(f"\033[90m◈ 白泽 · 灵械核心 v3.0.2  |  链接《山海经》数据流 ...\033[0m")
+    print(f"\033[90m◈ 白泽 · 灵械核心 v3.2.0  |  链接《山海经》数据流 ...\033[0m")
     print(f"\033[90m◈ 工作目录: {CURRENT_WORKDIR}\033[0m\n")
     # ===== 关闭 utils 中的详细打印 =====
     utils.PRINT_DETAILS = False
@@ -3713,6 +3733,21 @@ def main():
                 else:
                     print("[系统] 当前没有加载任何技能。")
                 continue
+            elif cmd == "/review":   # ★ 如果你的是 user_input == 就改这个变量名
+                # 检查会话里是否有编程操作
+                if not SESSION_HISTORY:
+                    render_system("当前会话没有编程/文件写入操作，可能无需生成审查报告。")
+                elif not is_coding_task(SESSION_HISTORY):
+                    render_system(
+                        "当前会话没有编程/文件写入操作，无法生成审查报告。\n"
+                        "提示：需要先让 Baize 完成一个包含 run_write / run_edit 的任务。"
+                    )
+                else:
+                    # 强制重新生成（把上次写入次数清零）
+                    _REVIEW_STATE["last_write_count"] = 0
+                    render_system("[审查报告] 手动触发，开始生成…")
+                    _maybe_generate_project_review(SESSION_HISTORY)
+                continue   # ★ 保持和已有命令一致的风格
             #/commend切换语言
             elif cmd == "/lang" or cmd.startswith("/lang "):
                 parts = user_input.strip().split(maxsplit=1)
@@ -3928,3 +3963,145 @@ def main():
     
 if __name__ == "__main__":
     main()            
+
+# ==================== 项目审查报告集成（Monkey Patch 方式） ====================
+# 通过包装 render_final 自动在"最终答案渲染完毕"后触发审查报告生成。
+# 好处：无需修改 agent_loop，无需精确找到插入位置，复制即可生效。
+#
+# ⚠️ 顺序要求：必须在 `from agent.ui_theme import render_final` 之后
+#    （即文件末尾追加天然满足这个顺序）。
+from typing import Callable
+
+def _build_review_tools() -> list:
+    """筛选只读工具给审查阶段使用。"""
+    return [
+        t for t in MATERTOOLS
+        if (t.get("function") or {}).get("name") in REVIEW_TOOL_NAMES
+    ]
+
+
+def _make_readonly_tool_executor() -> Callable[[str, dict], str]:
+    """构造只允许只读工具的执行器。
+
+    自动探测 Baize.py 中实际存在的工具分发函数：
+      优先用专门的分发函数（如 `_dispatch_tool_call`）；
+      找不到则回退到按工具名查找同名函数（如 `run_read` / `run_glob`）。
+    """
+    _dispatcher_candidates = (
+        "_dispatch_tool_call",
+        "dispatch_tool",
+        "execute_tool",
+        "execute_tool_call",
+        "call_tool",
+        "run_tool",
+    )
+
+    def _executor(name: str, args: dict) -> str:
+        if name not in REVIEW_TOOL_NAMES:
+            return f"Error: tool '{name}' is not allowed in review mode"
+
+        # 1) 尝试专用分发函数
+        for cname in _dispatcher_candidates:
+            fn = globals().get(cname)
+            if callable(fn):
+                try:
+                    return fn(name, args)
+                except Exception as e:
+                    return f"Error (via {cname}): {type(e).__name__}: {e}"
+
+        # 2) 回退：按工具名查找同名函数
+        fn = globals().get(name)
+        if callable(fn):
+            try:
+                result = fn(**args) if isinstance(args, dict) else fn(args)
+                return result if isinstance(result, str) else str(result)
+            except Exception as e:
+                return f"Error (direct call {name}): {type(e).__name__}: {e}"
+
+        return f"Error: cannot find tool implementation for '{name}'"
+
+    return _executor
+
+
+def _make_review_send_fn() -> Callable:
+    """构造发送函数：复用 send_messages，隐私模式下自动脱敏。"""
+    def _send(msgs, tools):
+        if PRIVACY.is_enabled():
+            msgs = PRIVACY.sanitize_messages(msgs)
+        return send_messages(msgs, tools)
+    return _send
+
+
+def _maybe_generate_project_review(messages: list) -> Optional[dict]:
+    """在"最终答案渲染完毕"时自动调用：若为编程任务则生成审查报告。
+
+    幂等性保障：
+      - 只有出现新的 run_write / run_edit 操作时才会重新生成
+      - 同一个任务（写入次数不变）多次调用不会重复生成
+    """
+    global _LAST_REVIEW_WRITE_COUNT
+
+    if not AUTO_REVIEW_ENABLED:
+        return None
+    if not is_coding_task(messages):
+        return None
+
+    current_writes = count_write_ops(messages)
+    if current_writes <= _LAST_REVIEW_WRITE_COUNT:
+        return None
+
+    render_system("[审查报告] 检测到编程任务完成，开始生成项目审查报告…")
+
+    try:
+        task_summary = extract_task_summary(messages)
+        md_path = CURRENT_WORKDIR / REVIEW_REPORT_FILENAME_MD
+        docx_path = CURRENT_WORKDIR / REVIEW_REPORT_FILENAME_DOCX
+
+        result = _generate_review_impl(
+            workspace=CURRENT_WORKDIR,
+            send_fn=_make_review_send_fn(),
+            tool_executor=_make_readonly_tool_executor(),
+            tools=_build_review_tools(),
+            task_summary=task_summary,
+            md_output_path=md_path,
+            docx_output_path=docx_path,
+            max_rounds=REVIEW_MAX_ROUNDS,
+            callback=lambda level, data: render_system(data.get("content", "")),
+        )
+
+        if result is not None:
+            _LAST_REVIEW_WRITE_COUNT = current_writes
+            lines = ["[审查报告] 已生成："]
+            lines.append(f"    Markdown: {result['md_path']}")
+            if result.get("docx_path"):
+                lines.append(f"    Word    : {result['docx_path']}")
+            else:
+                lines.append("    Word    : 生成失败（见上方日志）")
+            render_system("\n".join(lines))
+        return result
+
+    except Exception as e:
+        render_system(f"[审查报告] 生成过程中出现异常：{type(e).__name__}: {e}")
+        return None
+
+
+# ---------- Monkey Patch：包装 render_final ----------
+# 保存原始函数（一次性）
+_ORIGINAL_RENDER_FINAL = render_final
+
+
+def _render_final_with_review(content: str) -> None:
+    """包装后的 render_final：先渲染最终答案，再自动触发审查报告。"""
+    _ORIGINAL_RENDER_FINAL(content)
+    try:
+        _maybe_generate_project_review(SESSION_HISTORY)
+    except Exception as e:
+        # 审查报告的任何失败都不应影响正常流程
+        try:
+            render_system(f"[审查报告] 自动触发失败：{e}")
+        except Exception:
+            pass
+
+
+# 用包装后的版本替换模块命名空间里的 render_final
+render_final = _render_final_with_review
