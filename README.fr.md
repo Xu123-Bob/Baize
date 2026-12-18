@@ -2,7 +2,7 @@
 
 <img src="image/logopage03.png" alt="Logo Baize" width="320" />
 
-# Baize
+# 白泽 Baize Agent
 
 **Dire tout ce que l’on sait, garder chaque secret**
 

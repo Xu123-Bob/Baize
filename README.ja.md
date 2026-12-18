@@ -2,7 +2,7 @@
 
 <img src="image/logopage03.png" alt="白澤 Baize ロゴ" width="320" />
 
-# 白澤 Baize
+# 白泽 Baize Agent
 
 **知ることはすべて語り、秘密は固く守る**
 

@@ -2,7 +2,7 @@
 
 <img src="image/logopage03.png" alt="白泽 Baize Logo" width="320" />
 
-# 白泽 Baize
+# 白泽 Baize Agent
 
 **知无不言，守口如瓶**
 

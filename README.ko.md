@@ -2,7 +2,7 @@
 
 <img src="image/logopage03.png" alt="Baize 로고" width="320" />
 
-# Baize
+# 白泽 Baize Agent
 
 **아는 것은 모두 말하고, 비밀은 철저히 지킨다**
 

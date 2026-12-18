@@ -2,7 +2,7 @@
 
 <img src="image/logopage03.png" alt="Логотип Baize" width="320" />
 
-# Baize
+# 白泽 Baize Agent
 
 **Говорить всё, что знаешь, хранить каждый секрет**
 
