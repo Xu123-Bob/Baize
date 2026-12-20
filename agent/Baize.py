@@ -3465,7 +3465,7 @@ def main():
     # ══════════════════════════════════════════════════════════════
     global ACTIVE_SKILL,SESSION_HISTORY
     # ---------- 新增启动标语 ----------
-    print(f"\033[90m◈ 白泽 · 灵械核心 v3.2.0  |  链接《山海经》数据流 ...\033[0m")
+    print(f"\033[90m◈ 白泽 · 灵械核心 v3.2.1  |  链接《山海经》数据流 ...\033[0m")
     print(f"\033[90m◈ 工作目录: {CURRENT_WORKDIR}\033[0m\n")
     # ===== 关闭 utils 中的详细打印 =====
     utils.PRINT_DETAILS = False
@@ -4039,15 +4039,13 @@ def _maybe_generate_project_review(messages: list) -> Optional[dict]:
       - 只有出现新的 run_write / run_edit 操作时才会重新生成
       - 同一个任务（写入次数不变）多次调用不会重复生成
     """
-    global _LAST_REVIEW_WRITE_COUNT
-
     if not AUTO_REVIEW_ENABLED:
         return None
     if not is_coding_task(messages):
         return None
 
     current_writes = count_write_ops(messages)
-    if current_writes <= _LAST_REVIEW_WRITE_COUNT:
+    if current_writes <= _REVIEW_STATE["last_write_count"]:
         return None
 
     render_system("[审查报告] 检测到编程任务完成，开始生成项目审查报告…")
@@ -4070,7 +4068,7 @@ def _maybe_generate_project_review(messages: list) -> Optional[dict]:
         )
 
         if result is not None:
-            _LAST_REVIEW_WRITE_COUNT = current_writes
+            _REVIEW_STATE["last_write_count"] = current_writes
             lines = ["[审查报告] 已生成："]
             lines.append(f"    Markdown: {result['md_path']}")
             if result.get("docx_path"):
