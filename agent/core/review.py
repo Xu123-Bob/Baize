@@ -413,6 +413,34 @@ def _markdown_to_docx_stdlib(md_text: str, output_path: Path) -> bool:
 
     return True
 
+# ==================== 防御性清洗：确保 tool_calls 有 type 字段 ====================
+def _ensure_tool_calls_type(messages: list) -> list:
+    """确保所有 tool_calls 都有 type 字段，防止 422 错误。
+
+    为什么需要：
+      OpenAI 兼容的 API（DeepSeek、Kimi、Qwen 等）对 tool_calls 的 schema
+      有严格要求——每个 tool_call 必须有 "type": "function" 字段。
+      Baize 的 _msg_to_dict 在把 LLM 响应对象转换为 dict 时没有补这个字段，
+      导致 review 阶段消息重新发给 LLM 时被拒绝：
+      422 Unprocessable Entity: messages[N]: missing field `type`
+
+    修复范围：
+      只修改"dict 类型的 message 里 tool_calls[*]"——若缺 type 则补 "function"。
+      已经是完整结构的不动（幂等）。
+
+    副作用：
+      原地修改 messages 里的 dict 对象（与 review 模块自身的风格一致）。
+    """
+    for m in messages:
+        if not isinstance(m, dict):
+            continue
+        tcs = m.get("tool_calls")
+        if not tcs:
+            continue
+        for tc in tcs:
+            if isinstance(tc, dict) and "type" not in tc:
+                tc["type"] = "function"
+    return messages
 
 # ==================== 报告生成主函数 ====================
 def generate_project_review(
@@ -457,9 +485,18 @@ def generate_project_review(
 
     try:
         for round_idx in range(max_rounds):
+            # ★ 兜底清洗 #1：send_fn 之前做全局扫描，防止任何遗漏
+            #   （比如历史对话遗留的、手写 append 的、外部注入的）
+            _ensure_tool_calls_type(messages)
+
             response = send_fn(messages, tools=tools)
             msg = response.choices[0].message
             msg_dict = _msg_to_dict(msg)
+
+            # ★ 兜底清洗 #2：刚转换出来的 assistant 消息立即清洗
+            #   （_msg_to_dict 不会补 type，这里当场补上）
+            _ensure_tool_calls_type([msg_dict])
+
             messages.append(msg_dict)
 
             tool_calls = msg_dict.get("tool_calls") or []

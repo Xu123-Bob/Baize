@@ -32,6 +32,7 @@ def _msg_to_dict(msg) -> dict:
         d["tool_calls"] = [
             {
                 "id": t.id,
+                "type": "function",   # ★ 新增这一行
                 "function": {
                     "name": t.function.name,
                     "arguments": t.function.arguments,
