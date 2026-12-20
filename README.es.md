@@ -77,10 +77,9 @@ Un asistente de seguridad para VibeCoding inspirado en una criatura mítica chin
 - **Dos formas de activación**: Una vez finalizadas las tareas de código y desarrollo, se llama automáticamente a `review.py` para auditar el código. También se puede ejecutar manualmente mediante el comando `/review`.
 - **Seguimiento de trazas de comportamiento del Agent**: Las sesiones de terminal generan `.baize_session`, que contiene las trazas de sesión del Agent y archivos de registro. Las trazas de sesión del Agent en formato JSON de la versión de escritorio se almacenan en la carpeta `.baize_desktop_sessions`.
 
-# Características
+# Capacidades básicas y configuración de herramientas
 - **Soporte de múltiples backends**：DeepSeek, cualquier API compatible con OpenAI (GLM / Qwen / Kimi / OpenAI) y Ollama local, cambio con un clic.
 - **Inicio sin configuración**：genera archivos de configuración en el primer arranque; el usuario solo introduce la clave una vez.
-- **Redacción de privacidad**：identifica y redacta automáticamente **30+ tipos** de información sensible antes de enviarla al LLM (teléfonos, correos, documentos de identidad, pasaportes, tarjetas bancarias, números internacionales, API Key, JWT, cadenas de conexión a BD, direcciones MAC, etc.) y restaura tras la respuesta; **también se redacta al escribir en disco**, sin dejar texto plano. Modos estándar / estricto, activables por lenguaje natural o `/privacy`.
 - **Interacción multilingüe**：chino / inglés / japonés / coreano / español / francés / alemán / ruso / árabe. Di `English` o `/lang ja`, y la IA piensa y responde en ese idioma.
 - **Cadena de herramientas completa**：ejecución bash, lectura/escritura/edición de archivos, búsqueda glob/grep, búsqueda y obtención web, tareas en segundo plano, gestión de tareas y todo.
 - **Sistema de habilidades (Skills)**：carga conocimiento de dominio (SKILL.md) bajo demanda para que la IA sea más profesional en escenarios concretos.
@@ -91,7 +90,7 @@ Un asistente de seguridad para VibeCoding inspirado en una criatura mítica chin
 - **Sandbox seguro**：lista blanca de comandos, detección de escape de rutas, bloqueo de comandos peligrosos, protección de archivos sensibles, interceptación de inyección de scripts.
 - **Terminal con tema negro-dorado**：ancho CJK adaptable, resaltado de sintaxis, coloreado de diffs, plegado de pensamientos.
 - **Versión de escritorio descargable**：Baize Agent Desktop está disponible en Microsoft Store.
-- **Auditoría de proyectos de desarrollo de código**: Al finalizar un proyecto de desarrollo de código, se genera automáticamente un informe de auditoría del proyecto para ayudar a los desarrolladores en el mantenimiento posterior, la asignación de responsabilidades y la revisión del proyecto.
+
 
 # Presentación del producto
 Sitio estático: https://baize-agent-website.pages.dev/
@@ -121,7 +120,7 @@ Interfaz de ejecución de la versión de escritorio de Baize--01
 </div>
 
 <p align="center">
-  <img src="image/clipage08.jpg" alt="Interfaz de ejecución de la versión de escritorio de Baize" width="800" />
+  <img src="image/clipage14.jpg" alt="Interfaz de ejecución de la versión de escritorio de Baize" width="800" />
 </p>
 
 <div align="center">
@@ -139,7 +138,15 @@ Rastreo de trazas de llamadas a funciones--01
 </div>
 
 <p align="center">
-  <img src="image/clipage07.jpg" alt="Rastreo de trazas de llamadas a funciones" width="800" />
+  <img src="image/clipage13.jpg" alt="Rastreo de trazas de llamadas a funciones" width="800" />
+</p>
+
+<div align="center">
+Rastreo de trazas de llamadas a funciones--02
+</div>
+
+<p align="center">
+  <img src="image/clipage15.jpg" alt="Rastreo de trazas de llamadas a funciones" width="800" />
 </p>
 
 # Interacción multilingüe (terminal)
@@ -189,6 +196,17 @@ Baize activa por defecto los siguientes mecanismos:
 - **Resistencia a inyección de marcadores**：token aleatorio criptográfico de 64 bits + neutralización en entrada + aislamiento de sesión.
 - **Redacción de registros de auditoría**：`hook_audit_log` se redacta antes de escribir + truncado + se rechaza la escritura si falla.
 Si necesitas relajar restricciones en proyectos de confianza, modifica ALLOWED_COMMANDS y FORBIDDEN_PATH_PATTERNS en Baize.py.
+
+<pre>
+██████╗  █████╗ ██╗███████╗███████╗
+██████║ ██╔══██╗██║╚══███╔╝██╔════╝
+██╔══██╗███████║██║  ███╔╝ █████╗  
+██╔══██║██╔══██║██║ ███╔╝  ██╔══╝  
+██████╔╝██║  ██║██║███████╗███████╗
+██████╔╝██║  ██║██║███████╗███████║
+╚═════╝ ╚═╝  ╚═╝╚═╝╚══════╝╚══════╝
+╚═════╝ ╚═╝  ╚═╝╚═╝╚══════╝╚══════╝
+</pre>
 
 # Redacción de privacidad (núcleo)
 Baize incorpora protección **bidireccional reversible + redacción en disco** que cubre todo el recorrido desde la entrada hasta el disco:
@@ -368,17 +386,6 @@ R：Si la redacción de privacidad está activada (`/privacy on`), los resultado
 
 - P：¿Por qué Baize va más lento y usa más tokens tras añadir SPSS/SQL?
 R：Porque las definiciones de herramientas expuestas por los servidores MCP se envían al LLM en cada ronda. SPSS tiene 60+ herramientas, lo que añade unos 6000–12000 tokens de sobrecoste fijo. Si tus flujos habituales no usan SPSS, pon `enabled` en `false` y actívalo cuando lo necesites.
-
-<pre>
-██████╗  █████╗ ██╗███████╗███████╗
-██████║ ██╔══██╗██║╚══███╔╝██╔════╝
-██╔══██╗███████║██║  ███╔╝ █████╗  
-██╔══██║██╔══██║██║ ███╔╝  ██╔══╝  
-██████╔╝██║  ██║██║███████╗███████╗
-██████╔╝██║  ██║██║███████╗███████║
-╚═════╝ ╚═╝  ╚═╝╚═╝╚══════╝╚══════╝
-╚═════╝ ╚═╝  ╚═╝╚═╝╚══════╝╚══════╝
-</pre>
 
 # 🤝 Contribución
 Se aceptan Issues y PR. Lee CONTRIBUTOR.md antes de enviar un PR.

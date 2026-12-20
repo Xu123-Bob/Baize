@@ -77,10 +77,9 @@ A security assistant for VibeCoding, inspired by a Chinese mythical beast.
 - **Two Ways to Enable**: After code and development tasks are completed, `review.py` is automatically called to audit the code. It can also be manually executed via the `/review` command.
 - **Agent Behavior Trace Tracking**: Terminal sessions generate `.baize_session`, which contains Agent session traces and log files. Desktop JSON-format Agent session traces are stored in the `.baize_desktop_sessions` folder.
 
-# Features
+# Basic capabilities and tool configuration
 - **Multiple backends**: DeepSeek, any OpenAI-compatible API (GLM / Qwen / Kimi / OpenAI), and local Ollama with one-click switching.
 - **Zero-config startup**: Generates config files on first run; users only need to enter the key once.
-- **Privacy redaction**: Automatically identifies and redacts **30+ types** of sensitive information before sending to the LLM (phone numbers, emails, ID cards, passports, bank cards, international numbers, API keys, JWTs, database connection strings, MAC addresses, etc.), then restores after response. **The same redaction applies on disk**, leaving no plaintext on disk. Supports standard / strict modes, switchable via natural language or `/privacy`.
 - **Multilingual interaction**: Chinese / English / Japanese / Korean / Spanish / French / German / Russian / Arabic. Say `English` or `/lang ja`, and the AI thinks and replies in that language.
 - **Complete toolchain**: bash execution, file read/write/edit, glob/grep search, web search and fetch, background tasks, task and todo management.
 - **Skills system**: Load domain knowledge (SKILL.md) on demand so the AI is more professional in specific scenarios.
@@ -91,7 +90,7 @@ A security assistant for VibeCoding, inspired by a Chinese mythical beast.
 - **Secure sandbox**: Command whitelist, path escape detection, dangerous command blocking, sensitive file protection, script injection interception.
 - **Black-gold themed terminal**: Adaptive CJK width, syntax highlighting, diff coloring, thinking folding.
 - **Desktop version available**: Baize Agent desktop is available on the Microsoft Store for direct download.
-- **Code Development Project Audit**: After a code development project is completed, a project audit report is automatically generated to help developers with subsequent maintenance, responsibility allocation, and project review.
+
 
 # Product Introduction
 Static website: https://baize-agent-website.pages.dev/
@@ -121,7 +120,7 @@ The running interface of the Baize desktop version--01
 </div>
 
 <p align="center">
-  <img src="image/clipage08.jpg" alt="The running interface of the Baize desktop version" width="800" />
+  <img src="image/clipage14.jpg" alt="The running interface of the Baize desktop version" width="800" />
 </p>
 
 <div align="center">
@@ -138,7 +137,15 @@ Function Calling Trace Tracking--01
 </div>
 
 <p align="center">
-  <img src="image/clipage07.jpg" alt="Function Calling Trace Tracking" width="800" />
+  <img src="image/clipage13.jpg" alt="Function Calling Trace Tracking" width="800" />
+</p>
+
+<div align="center">
+Function Calling Trace Tracking--02
+</div>
+
+<p align="center">
+  <img src="image/clipage15.jpg" alt="Function Calling Trace Tracking" width="800" />
 </p>
 
 # Multilingual Interaction (Terminal)
@@ -188,6 +195,17 @@ Baize enables the following security mechanisms by default:
 - **Placeholder injection resistance**: 64-bit cryptographic random token + input-side neutralization + session isolation.
 - **Audit log redaction**: `hook_audit_log` is redacted before writing + truncated + write refused on failure.
 If you need to relax restrictions in trusted projects, modify ALLOWED_COMMANDS and FORBIDDEN_PATH_PATTERNS in Baize.py.
+
+<pre>
+██████╗  █████╗ ██╗███████╗███████╗
+██████║ ██╔══██╗██║╚══███╔╝██╔════╝
+██╔══██╗███████║██║  ███╔╝ █████╗  
+██╔══██║██╔══██║██║ ███╔╝  ██╔══╝  
+██████╔╝██║  ██║██║███████╗███████╗
+██████╔╝██║  ██║██║███████╗███████║
+╚═════╝ ╚═╝  ╚═╝╚═╝╚══════╝╚══════╝
+╚═════╝ ╚═╝  ╚═╝╚═╝╚══════╝╚══════╝
+</pre>
 
 # Privacy Redaction (Core)
 Baize includes **bidirectional reversible + on-disk redaction** privacy protection covering the full path from input to disk:
@@ -367,17 +385,6 @@ A: If privacy redaction is enabled (`/privacy on`), tool results are automatical
 
 - Q: Why does Baize become slower and use more tokens after adding SPSS/SQL?
 A: Because tool definitions exposed by MCP servers are sent to the LLM in every conversation round. SPSS has 60+ tools, adding about 6000–12000 tokens of fixed overhead. If your common workflows do not involve SPSS, set its `enabled` to `false` and turn it on when needed.
-
-<pre>
-██████╗  █████╗ ██╗███████╗███████╗
-██████║ ██╔══██╗██║╚══███╔╝██╔════╝
-██╔══██╗███████║██║  ███╔╝ █████╗  
-██╔══██║██╔══██║██║ ███╔╝  ██╔══╝  
-██████╔╝██║  ██║██║███████╗███████╗
-██████╔╝██║  ██║██║███████╗███████║
-╚═════╝ ╚═╝  ╚═╝╚═╝╚══════╝╚══════╝
-╚═════╝ ╚═╝  ╚═╝╚═╝╚══════╝╚══════╝
-</pre>
 
 # 🤝 Contributing
 Issues and PRs are welcome. Please read CONTRIBUTOR.md before submitting a PR.
