@@ -2933,33 +2933,131 @@ def agent_loop(messages, output_callback=None):
             # ===== 新增调试日志 =====
             print(f"[AGENT LOOP] Round {current_round}, messages count: {len(messages)}")
             # ===== 轮次上限检查（动态延长） =====
+            # ===== 轮次上限检查（动态延长） =====
             if current_round >= max_rounds:
                 tasks_done = _are_tasks_completed()
                 todos_done = _are_todos_completed()
-                last_msg = messages[-1] if messages else None
-                has_tool_calls = False
-                if isinstance(last_msg, dict) and last_msg.get("role") == "assistant":
-                    has_tool_calls = bool(last_msg.get("tool_calls"))
-                # 三者都满足才真正结束
-                if tasks_done and todos_done and not has_tool_calls:
+
+                # ★ 关键修复：找"最后一条 assistant 消息"，而不是盲目取 messages[-1]
+                #   原因：messages[-1] 可能是刚 append 的 tool result 或 user 消息，
+                #   而真正表达"LLM 上一轮做了什么决定"的是最后一条 assistant。
+                last_assistant = None
+                for _m in reversed(messages):
+                    if isinstance(_m, dict) and _m.get("role") == "assistant":
+                        last_assistant = _m
+                        break
+
+                # ★ 判定"最后一条 assistant 的语义状态"
+                #   pending_tool_calls：LLM 上一轮要求调工具，还没等它基于 tool result 生成答复
+                #   has_final_answer  ：LLM 已经给出了真正的最终答案（有 content 且无 tool_calls）
+                pending_tool_calls = bool(last_assistant and last_assistant.get("tool_calls"))
+                final_answer_text = (last_assistant.get("content") or "").strip() if last_assistant else ""
+                has_final_answer = bool(final_answer_text) and not pending_tool_calls
+
+                # ★ 允许退出的唯一条件：
+                #   1) 所有 task 完成
+                #   2) 所有 todo 完成
+                #   3) 最后一条 assistant 确实给出了最终答案（无 tool_calls 且 content 非空）
+                #   4) 没有待处理的 tool_calls
+                can_exit = (
+                    tasks_done
+                    and todos_done
+                    and has_final_answer
+                    and not pending_tool_calls
+                )
+
+                if can_exit:
+                    msg = (
+                        f"任务已完成（共 {current_round} 轮），"
+                        f"最终答案已生成。"
+                    )
+                    if output_callback:
+                        output_callback('system', {'content': msg})
+                    else:
+                        print(msg)
                     break  # 正常结束
-                # 否则认为工作未完成 → 尝试延长
+
+                # ---------- 未完成 → 尝试延长 ----------
                 if max_rounds < absolute_max_rounds:
-                    #让"延长"看起来更像"再加 100 轮 LLM 调用"
                     max_rounds += extension_step
-                    msg = f"⚠️ 当前轮次已达上限 {current_round}，但任务尚未全部完成。自动延长至 {max_rounds} 轮。"
+
+                    # 组装具体原因，告诉用户/日志为什么延长（便于排查）
+                    reasons = []
+                    if not tasks_done:
+                        reasons.append("任务未全部完成")
+                    if not todos_done:
+                        reasons.append("TODO 未全部完成")
+                    if pending_tool_calls:
+                        reasons.append("LLM 刚发起工具调用，等待基于结果的答复")
+                    elif not has_final_answer:
+                        reasons.append("LLM 尚未给出最终答案")
+                    reason_str = "；".join(reasons) if reasons else "原因未知"
+
+                    msg = (
+                        f"⚠️ 当前轮次已达上限 {current_round}（{reason_str}）。"
+                        f"自动延长至 {max_rounds} 轮，继续执行。"
+                    )
                     if output_callback:
                         output_callback('system', {'content': msg})
                     else:
                         print(msg)
                     # 注意：此处不再 continue。
                     # 让流程落到下方的 current_round += 1，正常进入新一轮。
+
                 else:
-                    msg = f"❌ 已达到绝对上限 {absolute_max_rounds} 轮，任务仍未完成，强制退出。"
+                    # 达到绝对上限：强制退出
+                    reasons = []
+                    if not tasks_done:
+                        reasons.append("任务未全部完成")
+                    if not todos_done:
+                        reasons.append("TODO 未全部完成")
+                    if pending_tool_calls:
+                        reasons.append("LLM 仍要调用工具")
+                    if not has_final_answer:
+                        reasons.append("没有最终答案")
+                    reason_str = "；".join(reasons) if reasons else "原因未知"
+
+                    msg = (
+                        f"已达到绝对上限 {absolute_max_rounds} 轮，任务仍未完成"
+                        f"（{reason_str}）。强制退出。"
+                    )
                     if output_callback:
                         output_callback('system', {'content': msg})
                     else:
                         print(msg)
+
+                    # ★ 兜底：如果还有"未发出去"的 tool_calls，把它们的 result 简单汇总
+                    #   作为最后答案交给用户，避免"什么都没看到"的窘境
+                    if last_assistant and last_assistant.get("tool_calls"):
+                        try:
+                            # 从 messages 里找匹配的 tool result
+                            tool_ids = [
+                                (tc.get("id") or "") for tc in last_assistant["tool_calls"]
+                            ]
+                            tool_outputs = []
+                            for tid in tool_ids:
+                                for mm in messages:
+                                    if (
+                                        isinstance(mm, dict)
+                                        and mm.get("role") == "tool"
+                                        and mm.get("tool_call_id") == tid
+                                    ):
+                                        tool_outputs.append(
+                                            f"[{tid}] {str(mm.get('content', ''))[:300]}"
+                                        )
+                                        break
+                            if tool_outputs:
+                                summary = (
+                                    "⚠️ 已达到绝对上限强制退出。"
+                                    "最后一批工具调用已执行，结果摘要：\n"
+                                    + "\n".join(tool_outputs)
+                                )
+                                if output_callback:
+                                    output_callback('system', {'content': summary})
+                                else:
+                                    print(summary)
+                        except Exception:
+                            pass
                     break
             #检查后台任务完成通知
             notifs = BG.drain_notifications()
@@ -3465,7 +3563,7 @@ def main():
     # ══════════════════════════════════════════════════════════════
     global ACTIVE_SKILL,SESSION_HISTORY
     # ---------- 新增启动标语 ----------
-    print(f"\033[90m◈ 白泽 · 灵械核心 v3.2.5  |  链接《山海经》数据流 ...\033[0m")
+    print(f"\033[90m◈ 白泽 · 灵械核心 v3.2.6  |  链接《山海经》数据流 ...\033[0m")
     print(f"\033[90m◈ 工作目录: {CURRENT_WORKDIR}\033[0m\n")
     # ===== 关闭 utils 中的详细打印 =====
     utils.PRINT_DETAILS = False
