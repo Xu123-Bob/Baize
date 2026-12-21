@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="image/logopage03.png#width=60" alt="白泽 Baize Logo" />
+<img src="image/logopage03.png" alt="白泽 Baize Logo" style="width: 25%; max-width: 160px;" />
 
 # 白泽 Baize Agent
 
