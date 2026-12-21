@@ -119,7 +119,7 @@ AUTO_REVIEW_ENABLED = True
 REVIEW_REPORT_FILENAME_MD   = "项目审查报告.md"
 REVIEW_REPORT_FILENAME_DOCX = "项目审查报告.docx"
 # 审查报告生成的最大工具调用轮数（防止无限探索）
-REVIEW_MAX_ROUNDS = 25
+REVIEW_MAX_ROUNDS = 100
 # 上次生成报告时累计的写入操作数（防止同一轮对话反复触发）
 _REVIEW_STATE: dict = {"last_write_count": 0}
 # 用于存储历史思考内容和工具调用（供 /show 命令使用）
