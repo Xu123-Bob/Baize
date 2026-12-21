@@ -442,6 +442,60 @@ def _ensure_tool_calls_type(messages: list) -> list:
                 tc["type"] = "function"
     return messages
 
+# ==================== 轮次自适应：软停止 + 卡死检测 ====================
+
+def _inject_user_hint(messages: list, hint: str) -> None:
+    """向 messages 追加一条 user 提示，引导 LLM 收敛。"""
+    messages.append({"role": "user", "content": hint})
+
+
+def _detect_repeated_tool_calls(messages: list, last_n: int = 3) -> bool:
+    """
+    检测最近 N 轮 assistant 消息里的 tool_calls（name + args 组合）是否完全相同。
+    用于发现 LLM 陷入死循环（重复探索同一批文件/模式）。
+
+    返回 True 表示卡死。
+    """
+    sigs = []
+    for m in messages:
+        if m.get("role") == "assistant" and m.get("tool_calls"):
+            sig = tuple(
+                (
+                    (tc.get("function") or {}).get("name", ""),
+                    (tc.get("function") or {}).get("arguments", ""),
+                )
+                for tc in m["tool_calls"]
+            )
+            sigs.append(sig)
+
+    if len(sigs) < last_n:
+        return False
+    tail = sigs[-last_n:]
+    return all(s == tail[0] for s in tail)
+
+
+def _extract_best_final_report(messages: list) -> Optional[str]:
+    """
+    从历史中提取"最像最终答案"的 assistant 消息。
+
+    优先级：
+      1. 最后一条"有实质内容且无 tool_calls"的 assistant（真正的最终答案）
+      2. 最后一条"有实质内容"的 assistant（哪怕是中间输出）
+    """
+    # 优先级 1：有内容且不带 tool_calls
+    for m in reversed(messages):
+        if m.get("role") == "assistant":
+            content = (m.get("content") or "").strip()
+            if content and not m.get("tool_calls"):
+                return content
+    # 优先级 2：任何有内容的 assistant
+    for m in reversed(messages):
+        if m.get("role") == "assistant":
+            content = (m.get("content") or "").strip()
+            if content:
+                return content
+    return None
+
 # ==================== 报告生成主函数 ====================
 def generate_project_review(
     *,
@@ -452,18 +506,20 @@ def generate_project_review(
     task_summary: str = "",
     md_output_path: Optional[Path] = None,
     docx_output_path: Optional[Path] = None,
-    max_rounds: int = 25,
+    max_rounds: int = 100,          # ★ 默认从 25 提高到 100
     callback: Optional[Callable] = None,
 ) -> Optional[dict]:
     """生成项目审查报告并落盘（同时产出 .md 与 .docx）。
 
+    轮次自适应策略（参考 Baize 本体的"不设硬上限、靠 LLM 收敛"思路）：
+      1. 默认 max_rounds=100（足够大多数项目的探索）
+      2. 软停止：达到 max_rounds * 0.8 时，注入 user 提示让 LLM 主动收尾
+      3. 卡死检测：连续 3 轮 tool_calls 完全相同 → 判定为卡死，注入提示
+      4. 达到上限兜底：强制一轮输出（不传 tools），让 LLM 基于已有信息汇总
+
     返回：
-      成功：{
-          "md_path": Path,
-          "docx_path": Optional[Path],   # None 表示 docx 生成失败
-          "report_text": str,            # 原始 Markdown 文本
-      }
-      失败：None（异常已内部捕获并打印）
+      成功：{"md_path", "docx_path", "report_text"}
+      失败：None
     """
     def _emit(level: str, content: str) -> None:
         if callback:
@@ -483,27 +539,64 @@ def generate_project_review(
 
     final_report: Optional[str] = None
 
+    # ---- 轮次自适应的状态跟踪 ----
+    _injected_soft_stop = False   # 软停止提示是否已注入（避免重复）
+    _stuck_injection_count = 0    # 卡死提示注入次数（避免过度干扰）
+    _stuck_consecutive = 0        # 连续卡死轮数
+
     try:
         for round_idx in range(max_rounds):
-            # ★ 兜底清洗 #1：send_fn 之前做全局扫描，防止任何遗漏
-            #   （比如历史对话遗留的、手写 append 的、外部注入的）
+            # 兜底清洗 #1：send_fn 之前做全局扫描
             _ensure_tool_calls_type(messages)
+
+            # ---------- 软停止：接近上限时提示 LLM 收尾 ----------
+            # 只在 80% 之后注入一次，避免反复干扰
+            soft_threshold = max(1, int(max_rounds * 0.8))
+            if not _injected_soft_stop and round_idx >= soft_threshold:
+                remaining = max_rounds - round_idx
+                _inject_user_hint(
+                    messages,
+                    f"注意：你已完成 {round_idx} 轮探索，只剩 {remaining} 轮机会。\n"
+                    f"**请立即停止调用工具**，基于已收集的信息直接输出完整的 "
+                    f"Markdown 审查报告。不要继续探索新文件。\n"
+                    f"输出格式：一级标题 `# 项目审查报告`，覆盖 5 大章节（项目概览 / "
+                    f"目录结构 / 模块与代码详解 / 环境配置说明 / 维护建议）。"
+                )
+                _injected_soft_stop = True
+                _emit("system",
+                      f"[审查报告] 第 {round_idx} 轮：注入软停止提示，引导收尾…")
+
+            # ---------- 卡死检测：连续 3 轮相同 tool_calls ----------
+            if round_idx >= 5 and _detect_repeated_tool_calls(messages, last_n=3):
+                _stuck_consecutive += 1
+                if _stuck_injection_count < 2:  # 最多注入 2 次
+                    _inject_user_hint(
+                        messages,
+                        "检测到你最近 3 轮执行了**完全相同的工具调用**，"
+                        "可能陷入循环探索。请**停止重复调用**，基于已有信息直接输出报告。"
+                    )
+                    _stuck_injection_count += 1
+                    _emit("system",
+                          f"[审查报告] 第 {round_idx} 轮：检测到循环，注入干预提示…")
+            else:
+                _stuck_consecutive = 0
 
             response = send_fn(messages, tools=tools)
             msg = response.choices[0].message
             msg_dict = _msg_to_dict(msg)
 
-            # ★ 兜底清洗 #2：刚转换出来的 assistant 消息立即清洗
-            #   （_msg_to_dict 不会补 type，这里当场补上）
+            # 兜底清洗 #2：刚转换出来的 assistant 消息立即清洗
             _ensure_tool_calls_type([msg_dict])
 
             messages.append(msg_dict)
 
             tool_calls = msg_dict.get("tool_calls") or []
             if not tool_calls:
-                content = msg_dict.get("content") or ""
-                if content.strip():
+                content = (msg_dict.get("content") or "").strip()
+                if content:
                     final_report = content
+                    _emit("system",
+                          f"[审查报告] 第 {round_idx + 1} 轮：LLM 输出最终报告。")
                 break
 
             _emit("system",
@@ -532,13 +625,34 @@ def generate_project_review(
                     "tool_call_id": tc_id,
                     "content": result,
                 })
-        else:
+
+        # ---------- 达到 max_rounds 兜底：强制输出（不传 tools） ----------
+        if not final_report:
             _emit("system",
-                  f"[审查报告] 达到最大轮数 ({max_rounds})，尝试从历史中提取内容…")
-            for m in reversed(messages):
-                if m.get("role") == "assistant" and isinstance(m.get("content"), str):
-                    final_report = m["content"]
-                    break
+                  f"[审查报告] 达到最大轮数 ({max_rounds})，强制 LLM 收尾输出…")
+            # 先尝试从历史里找已有的"最佳"最终答案
+            final_report = _extract_best_final_report(messages)
+
+            # 如果历史里也没有，强制一轮：不传 tools，让 LLM 只能输出文本
+            if not final_report:
+                messages.append({
+                    "role": "user",
+                    "content": (
+                        "已达到最大探索轮数。**请立即停止调用工具**，"
+                        "基于已收集的信息输出完整的 Markdown 审查报告。\n"
+                        "输出格式：一级标题 `# 项目审查报告`，覆盖 5 大章节。"
+                    ),
+                })
+                try:
+                    # tools=[] → LLM 无法调用工具，只能输出文本
+                    force_response = send_fn(messages, tools=[])
+                    force_msg = force_response.choices[0].message
+                    force_content = getattr(force_msg, "content", "") or ""
+                    if force_content.strip():
+                        final_report = force_content.strip()
+                        _emit("system", "[审查报告] 强制输出成功。")
+                except Exception as e:
+                    _emit("system", f"[审查报告] 强制输出失败：{e}")
 
         if not final_report:
             _emit("system", "[审查报告] 未生成有效报告，跳过落盘。")
