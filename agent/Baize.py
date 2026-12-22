@@ -119,7 +119,7 @@ AUTO_REVIEW_ENABLED = True
 REVIEW_REPORT_FILENAME_MD   = "项目审查报告.md"
 REVIEW_REPORT_FILENAME_DOCX = "项目审查报告.docx"
 # 审查报告生成的最大工具调用轮数（防止无限探索）
-REVIEW_MAX_ROUNDS = 100
+REVIEW_MAX_ROUNDS = 300
 # 上次生成报告时累计的写入操作数（防止同一轮对话反复触发）
 _REVIEW_STATE: dict = {"last_write_count": 0}
 # 用于存储历史思考内容和工具调用（供 /show 命令使用）
@@ -3563,7 +3563,7 @@ def main():
     # ══════════════════════════════════════════════════════════════
     global ACTIVE_SKILL,SESSION_HISTORY
     # ---------- 新增启动标语 ----------
-    print(f"\033[90m◈ 白泽 · 灵械核心 v3.2.6  |  链接《山海经》数据流 ...\033[0m")
+    print(f"\033[90m◈ 白泽 · 灵械核心 v3.2.9  |  链接《山海经》数据流 ...\033[0m")
     print(f"\033[90m◈ 工作目录: {CURRENT_WORKDIR}\033[0m\n")
     # ===== 关闭 utils 中的详细打印 =====
     utils.PRINT_DETAILS = False
