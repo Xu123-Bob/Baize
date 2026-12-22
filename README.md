@@ -196,6 +196,7 @@ Baize enables the following security mechanisms by default:
 - **Audit log redaction**: `hook_audit_log` is redacted before writing + truncated + write refused on failure.
 If you need to relax restrictions in trusted projects, modify ALLOWED_COMMANDS and FORBIDDEN_PATH_PATTERNS in Baize.py.
 
+<div align="center">
 <pre>
 ██████╗  █████╗ ██╗███████╗███████╗
 ██████║ ██╔══██╗██║╚══███╔╝██╔════╝
@@ -206,6 +207,7 @@ If you need to relax restrictions in trusted projects, modify ALLOWED_COMMANDS a
 ╚═════╝ ╚═╝  ╚═╝╚═╝╚══════╝╚══════╝
 ╚═════╝ ╚═╝  ╚═╝╚═╝╚══════╝╚══════╝
 </pre>
+</div>
 
 # Privacy Redaction (Core)
 Baize includes **bidirectional reversible + on-disk redaction** privacy protection covering the full path from input to disk:
@@ -335,7 +337,7 @@ Enable and set the privacy function on the desktop version -- 02
 </div>
 
 <p align="center">
-  <img src="image/privary05.png" alt="Enable and set the privacy function on the desktop version" width="800" />
+  <img src="image/privary07.png" alt="Enable and set the privacy function on the desktop version" width="800" />
 </p>
 
 <div align="center">
