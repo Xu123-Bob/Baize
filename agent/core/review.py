@@ -111,6 +111,28 @@ REVIEW_SYSTEM_PROMPT = """你是白泽（Baize）的**项目审查分析师**。
 - 如果某个文件是自动生成的（如 lock 文件），可跳过
 - 如果发现 TODO/FIXME/XXX，必须在"维护建议"中指出
 - 如果项目没有明显的配置文件，要明确说明这一点
+
+## ⚠️ 关键约束（必须遵守）
+
+1. **5 大章节必须全部出现**：即使某章信息不足，也要**明确写出该章节标题** + 「因 XX 限制未完全覆盖」。**绝对不允许省略章节**。
+   - 1) 项目概览
+   - 2) 目录结构
+   - 3) 模块与代码详解
+   - 4) 环境配置说明
+   - 5) 维护建议
+
+2. **先规划再探索**：探索之前，先用 `run_glob` 列出完整文件树，然后规划"要读哪些文件"，再开始 `run_read`。不要盲目逐个读。
+
+3. **每轮探索后自查**：完成一轮工具调用后，问自己"现在的信息够写 5 章了吗？"
+   - 够 → 立即输出完整报告
+   - 不够 → 列出还缺什么，继续探索（但要规划好剩余轮次）
+
+4. **控制探索密度**：优先读"入口文件、配置文件、核心模块"，跳过 lock 文件、自动生成文件、二进制文件。
+
+5. **禁止重复探索**：如果连续 3 次读同一个文件或搜索同一模式，说明卡住了——换方向或直接收尾。
+
+6. **报告必须有结尾**：最后的 `## 5. 维护建议` 章节**至少 3 条具体可执行的建议**（不是泛泛而谈）。
+
 """
 
 
@@ -496,6 +518,27 @@ def _extract_best_final_report(messages: list) -> Optional[str]:
                 return content
     return None
 
+# ==================== 报告完整性校验 ====================
+
+def _validate_report_sections(report: str) -> tuple[bool, list[str]]:
+    """检查报告是否覆盖 5 大章节。返回 (is_complete, missing_sections)。
+
+    容忍多种写法（如"## 1. 项目概览" / "## 项目概览" / "### 项目概览"）。
+    只要报告里出现章节标题关键词就算覆盖——不要求严格格式。
+    """
+    required = [
+        ("项目概览",  ["项目概览", "项目概述", "1. ", "1．"]),
+        ("目录结构",  ["目录结构", "目录树", "2. ", "2．"]),
+        ("模块与代码详解", ["模块与代码", "模块详解", "代码详解", "3. ", "3．"]),
+        ("环境配置说明", ["环境配置", "环境依赖", "配置说明", "4. ", "4．"]),
+        ("维护建议",  ["维护建议", "维护提示", "后续维护", "5. ", "5．"]),
+    ]
+    missing: list[str] = []
+    for name, keywords in required:
+        if not any(kw in report for kw in keywords):
+            missing.append(name)
+    return (len(missing) == 0, missing)
+
 # ==================== 报告生成主函数 ====================
 def generate_project_review(
     *,
@@ -506,20 +549,20 @@ def generate_project_review(
     task_summary: str = "",
     md_output_path: Optional[Path] = None,
     docx_output_path: Optional[Path] = None,
-    max_rounds: int = 100,          # ★ 默认从 25 提高到 100
+    max_rounds: int = 300,          # ★ 从 100 提高到 300
     callback: Optional[Callable] = None,
 ) -> Optional[dict]:
     """生成项目审查报告并落盘（同时产出 .md 与 .docx）。
 
-    轮次自适应策略（参考 Baize 本体的"不设硬上限、靠 LLM 收敛"思路）：
-      1. 默认 max_rounds=100（足够大多数项目的探索）
-      2. 软停止：达到 max_rounds * 0.8 时，注入 user 提示让 LLM 主动收尾
-      3. 卡死检测：连续 3 轮 tool_calls 完全相同 → 判定为卡死，注入提示
-      4. 达到上限兜底：强制一轮输出（不传 tools），让 LLM 基于已有信息汇总
-
-    返回：
-      成功：{"md_path", "docx_path", "report_text"}
-      失败：None
+    ★ 轮次自适应（参考 Baize 主循环 agent_loop 思路）：
+      1. 软上限 max_rounds=300，配绝对上限 900
+      2. 达软上限动态延长 200 轮（最多延长 3 次 → 到 900）
+      3. 80% 阈值注入"软引导"—— 让 LLM 评估是否够，够就收尾、不够就继续
+      4. 连续 3 轮相同 tool_calls → 注入干预提示打断死循环
+      5. ★ 报告完整性校验：LLM 输出报告后检查 5 章是否齐全
+         - 齐全 → 接受并退出
+         - 不齐全 → 注入补充提示，继续循环（不 break）
+      6. 达绝对上限才强制输出（tools=[]，让 LLM 只能写文本）
     """
     def _emit(level: str, content: str) -> None:
         if callback:
@@ -539,53 +582,75 @@ def generate_project_review(
 
     final_report: Optional[str] = None
 
-    # ---- 轮次自适应的状态跟踪 ----
-    _injected_soft_stop = False   # 软停止提示是否已注入（避免重复）
-    _stuck_injection_count = 0    # 卡死提示注入次数（避免过度干扰）
-    _stuck_consecutive = 0        # 连续卡死轮数
+    # ===== 轮次自适应状态 =====
+    base_rounds = max_rounds
+    absolute_max_rounds = base_rounds * 3     # 硬上限 = 3 倍软上限（300 → 900）
+    extension_step = 200                       # 每次延长的步长
+    current_limit = base_rounds
+    _injected_soft_hint = False
+    _stuck_injection_count = 0
+    _incomplete_report_retries = 0             # ★ 报告不完整时的重试计数
 
     try:
-        for round_idx in range(max_rounds):
-            # 兜底清洗 #1：send_fn 之前做全局扫描
+        round_idx = 0
+        while round_idx < absolute_max_rounds:
+            # ---------- 达到软上限 → 尝试延长 ----------
+            if round_idx >= current_limit:
+                if current_limit < absolute_max_rounds:
+                    current_limit = min(current_limit + extension_step, absolute_max_rounds)
+                    _emit(
+                        "system",
+                        f"[审查报告] 已达软上限 {round_idx}，动态延长至 {current_limit} 轮，继续探索…",
+                    )
+                else:
+                    _emit(
+                        "system",
+                        f"[审查报告] 达到绝对上限 {absolute_max_rounds} 轮，强制收尾。",
+                    )
+                    break
+
+            # ---------- 兜底清洗 #1：send_fn 之前全局扫描 ----------
             _ensure_tool_calls_type(messages)
 
-            # ---------- 软停止：接近上限时提示 LLM 收尾 ----------
-            # 只在 80% 之后注入一次，避免反复干扰
-            soft_threshold = max(1, int(max_rounds * 0.8))
-            if not _injected_soft_stop and round_idx >= soft_threshold:
-                remaining = max_rounds - round_idx
+            # ---------- 软引导：80% 阈值注入一次 ----------
+            # ★ 关键改动：不再说"立即停止调用工具"，而是"评估并决策"
+            soft_threshold = max(1, int(current_limit * 0.8))
+            if not _injected_soft_hint and round_idx >= soft_threshold:
+                remaining = current_limit - round_idx
                 _inject_user_hint(
                     messages,
-                    f"注意：你已完成 {round_idx} 轮探索，只剩 {remaining} 轮机会。\n"
-                    f"**请立即停止调用工具**，基于已收集的信息直接输出完整的 "
-                    f"Markdown 审查报告。不要继续探索新文件。\n"
-                    f"输出格式：一级标题 `# 项目审查报告`，覆盖 5 大章节（项目概览 / "
-                    f"目录结构 / 模块与代码详解 / 环境配置说明 / 维护建议）。"
+                    f"⚠️ 提示：你已完成 {round_idx} 轮探索，当前软上限 {current_limit} 轮，剩余约 {remaining} 轮。\n"
+                    f"请评估：**现有信息是否足够覆盖 5 大章节**？\n"
+                    f"  - 若足够 → 输出完整的 5 章 Markdown 报告（一级标题 `# 项目审查报告`）\n"
+                    f"  - 若不足 → 继续探索缺失部分（但要规划好剩余轮次）\n"
+                    f"\n"
+                    f"**5 章是强制的**：1) 项目概览 / 2) 目录结构 / 3) 模块与代码详解 / "
+                    f"4) 环境配置说明 / 5) 维护建议。\n"
+                    f"**信息不足的章节必须明确标注「因 XX 限制未完全覆盖」，但章节本身必须出现，不得省略**。\n"
+                    f"如果报告写不到 5 章，会被退回重写——请务必一次写完整。",
                 )
-                _injected_soft_stop = True
-                _emit("system",
-                      f"[审查报告] 第 {round_idx} 轮：注入软停止提示，引导收尾…")
+                _injected_soft_hint = True
+                _emit("system", f"[审查报告] 第 {round_idx} 轮：注入软引导提示。")
 
             # ---------- 卡死检测：连续 3 轮相同 tool_calls ----------
             if round_idx >= 5 and _detect_repeated_tool_calls(messages, last_n=3):
-                _stuck_consecutive += 1
-                if _stuck_injection_count < 2:  # 最多注入 2 次
+                if _stuck_injection_count < 2:
                     _inject_user_hint(
                         messages,
-                        "检测到你最近 3 轮执行了**完全相同的工具调用**，"
-                        "可能陷入循环探索。请**停止重复调用**，基于已有信息直接输出报告。"
+                        "⚠️ 检测到你最近 3 轮执行了**完全相同的工具调用**，可能陷入循环。\n"
+                        "请**立即停止重复调用**：换一个探索方向，或基于已有信息直接输出报告。\n"
+                        "如果信息已足够，请输出完整的 5 章报告。",
                     )
                     _stuck_injection_count += 1
                     _emit("system",
-                          f"[审查报告] 第 {round_idx} 轮：检测到循环，注入干预提示…")
-            else:
-                _stuck_consecutive = 0
+                          f"[审查报告] 第 {round_idx} 轮：检测到循环，注入干预提示。")
 
+            # ---------- 调用 LLM ----------
             response = send_fn(messages, tools=tools)
             msg = response.choices[0].message
             msg_dict = _msg_to_dict(msg)
 
-            # 兜底清洗 #2：刚转换出来的 assistant 消息立即清洗
+            # ---------- 兜底清洗 #2 ----------
             _ensure_tool_calls_type([msg_dict])
 
             messages.append(msg_dict)
@@ -594,10 +659,44 @@ def generate_project_review(
             if not tool_calls:
                 content = (msg_dict.get("content") or "").strip()
                 if content:
-                    final_report = content
-                    _emit("system",
-                          f"[审查报告] 第 {round_idx + 1} 轮：LLM 输出最终报告。")
-                break
+                    # ★ 关键改动：完整性校验
+                    is_complete, missing = _validate_report_sections(content)
+                    if is_complete:
+                        final_report = content
+                        _emit("system",
+                              f"[审查报告] 第 {round_idx + 1} 轮：LLM 输出完整 5 章报告。")
+                        break
+                    else:
+                        # ★ 报告不完整 → 不退出，注入补充提示继续
+                        _incomplete_report_retries += 1
+                        if _incomplete_report_retries > 3:
+                            # 连续 3 次不完整 → 接受现状（避免无限重试）
+                            final_report = content
+                            _emit("system",
+                                  f"[审查报告] 第 {round_idx + 1} 轮：重试 {_incomplete_report_retries} 次后"
+                                  f"仍缺章节（{missing}），接受现状。")
+                            break
+                        _inject_user_hint(
+                            messages,
+                            f"⚠️ 你刚才输出的报告**缺少以下章节**：{', '.join(missing)}。\n"
+                            f"\n"
+                            f"**必须包含完整的 5 章**：\n"
+                            f"  1) 项目概览  2) 目录结构  3) 模块与代码详解  4) 环境配置说明  5) 维护建议\n"
+                            f"\n"
+                            f"请采取以下任一策略：\n"
+                            f"  a) 如果只是**忘了写章节标题**→ 直接重写完整报告（带上 5 章标题）\n"
+                            f"  b) 如果某章**信息确实不足**→ 在报告中明确写出该章节标题 + 「因 XX 限制未完全覆盖」\n"
+                            f"  c) 如果还**缺信息** → 继续调用只读工具补充探索（但要在剩余轮次内完成）\n"
+                            f"\n"
+                            f"**必须一次输出完整 5 章，不得省略任何章节。**",
+                        )
+                        _emit("system",
+                              f"[审查报告] 第 {round_idx + 1} 轮：报告不完整（缺 {missing}），"
+                              f"注入补充提示继续（重试 {_incomplete_report_retries}/3）。")
+                        round_idx += 1
+                        continue   # ★ 不 break，继续循环
+                # content 为空 → 无 tool_calls 也无内容，视为异常，继续
+                continue
 
             _emit("system",
                   f"[审查报告] 第 {round_idx + 1} 轮：执行 {len(tool_calls)} 个工具调用…")
@@ -626,25 +725,25 @@ def generate_project_review(
                     "content": result,
                 })
 
-        # ---------- 达到 max_rounds 兜底：强制输出（不传 tools） ----------
+            round_idx += 1
+
+        # ---------- 达到绝对上限兜底：强制输出（tools=[]） ----------
         if not final_report:
             _emit("system",
-                  f"[审查报告] 达到最大轮数 ({max_rounds})，强制 LLM 收尾输出…")
-            # 先尝试从历史里找已有的"最佳"最终答案
+                  f"[审查报告] 达到绝对上限 ({absolute_max_rounds})，强制 LLM 收尾输出…")
             final_report = _extract_best_final_report(messages)
 
-            # 如果历史里也没有，强制一轮：不传 tools，让 LLM 只能输出文本
             if not final_report:
                 messages.append({
                     "role": "user",
                     "content": (
-                        "已达到最大探索轮数。**请立即停止调用工具**，"
-                        "基于已收集的信息输出完整的 Markdown 审查报告。\n"
-                        "输出格式：一级标题 `# 项目审查报告`，覆盖 5 大章节。"
+                        "已达到绝对探索上限。**请立即停止调用工具**，"
+                        "基于已收集的信息输出完整的 5 章 Markdown 审查报告：\n"
+                        "1) 项目概览  2) 目录结构  3) 模块与代码详解  4) 环境配置说明  5) 维护建议。\n"
+                        "即使有章节信息不足，也要明确标注「因轮次/信息限制未完全覆盖」，**不得省略章节**。"
                     ),
                 })
                 try:
-                    # tools=[] → LLM 无法调用工具，只能输出文本
                     force_response = send_fn(messages, tools=[])
                     force_msg = force_response.choices[0].message
                     force_content = getattr(force_msg, "content", "") or ""
@@ -658,14 +757,14 @@ def generate_project_review(
             _emit("system", "[审查报告] 未生成有效报告，跳过落盘。")
             return None
 
-        # ---- 落盘：Markdown ----
+        # ---------- 落盘：Markdown ----------
         if md_output_path is None:
             md_output_path = workspace / "项目审查报告.md"
         md_output_path.parent.mkdir(parents=True, exist_ok=True)
         md_output_path.write_text(final_report, encoding="utf-8")
         _emit("system", f"[审查报告] Markdown 已保存：{md_output_path}")
 
-        # ---- 落盘：Word ----
+        # ---------- 落盘：Word ----------
         if docx_output_path is None:
             docx_output_path = workspace / "项目审查报告.docx"
         docx_path: Optional[Path]
