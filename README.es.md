@@ -197,6 +197,7 @@ Baize activa por defecto los siguientes mecanismos:
 - **Redacción de registros de auditoría**：`hook_audit_log` se redacta antes de escribir + truncado + se rechaza la escritura si falla.
 Si necesitas relajar restricciones en proyectos de confianza, modifica ALLOWED_COMMANDS y FORBIDDEN_PATH_PATTERNS en Baize.py.
 
+<div align="center">
 <pre>
 ██████╗  █████╗ ██╗███████╗███████╗
 ██████║ ██╔══██╗██║╚══███╔╝██╔════╝
@@ -207,6 +208,7 @@ Si necesitas relajar restricciones en proyectos de confianza, modifica ALLOWED_C
 ╚═════╝ ╚═╝  ╚═╝╚═╝╚══════╝╚══════╝
 ╚═════╝ ╚═╝  ╚═╝╚═╝╚══════╝╚══════╝
 </pre>
+</div>
 
 # Redacción de privacidad (núcleo)
 Baize incorpora protección **bidireccional reversible + redacción en disco** que cubre todo el recorrido desde la entrada hasta el disco:
@@ -336,7 +338,7 @@ Activar y configurar las funciones de privacidad en la versión de escritorio --
 </div>
 
 <p align="center">
-  <img src="image/privary05.png" alt="Activar y configurar las funciones de privacidad en la versión de escritorio" width="800" />
+  <img src="image/privary07.png" alt="Activar y configurar las funciones de privacidad en la versión de escritorio" width="800" />
 </p>
 
 <div align="center">

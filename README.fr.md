@@ -195,6 +195,7 @@ Baize active par défaut les mécanismes suivants :
 - **Masquage des journaux d’audit** : `hook_audit_log` masqué avant écriture + troncature + refus d’écriture en cas d’échec.
 Pour assouplir les restrictions dans des projets de confiance, modifiez ALLOWED_COMMANDS et FORBIDDEN_PATH_PATTERNS dans Baize.py.
 
+<div align="center">
 <pre>
 ██████╗  █████╗ ██╗███████╗███████╗
 ██████║ ██╔══██╗██║╚══███╔╝██╔════╝
@@ -205,6 +206,7 @@ Pour assouplir les restrictions dans des projets de confiance, modifiez ALLOWED_
 ╚═════╝ ╚═╝  ╚═╝╚═╝╚══════╝╚══════╝
 ╚═════╝ ╚═╝  ╚═╝╚═╝╚══════╝╚══════╝
 </pre>
+</div>
 
 # Masquage de confidentialité (cœur)
 Baize intègre une protection **réversible bidirectionnelle + masquage sur disque** couvrant tout le trajet de l’entrée au disque :
@@ -334,7 +336,7 @@ Activer et configurer les fonctionnalités de confidentialité sur la version bu
 </div>
 
 <p align="center">
-  <img src="image/privary05.png" alt="Activer et configurer les fonctionnalités de confidentialité sur la version bureau" width="800" />
+  <img src="image/privary07.png" alt="Activer et configurer les fonctionnalités de confidentialité sur la version bureau" width="800" />
 </p>
 
 <div align="center">

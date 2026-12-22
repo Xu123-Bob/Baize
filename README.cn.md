@@ -204,6 +204,7 @@ Agent轨迹追踪--02
 如果你需要在受信任的项目中放宽限制，可修改 Baize.py 中的 ALLOWED_COMMANDS 和 FORBIDDEN_PATH_PATTERNS。
 
 
+<div align="center">
 <pre>
 ██████╗  █████╗ ██╗███████╗███████╗
 ██████║ ██╔══██╗██║╚══███╔╝██╔════╝
@@ -214,6 +215,7 @@ Agent轨迹追踪--02
 ╚═════╝ ╚═╝  ╚═╝╚═╝╚══════╝╚══════╝
 ╚═════╝ ╚═╝  ╚═╝╚═╝╚══════╝╚══════╝
 </pre>
+</div>
 
 # 隐私脱敏（核心）
 白泽内置**双向可逆 + 落盘脱敏**的隐私保护机制，覆盖从输入到磁盘的完整链路：
@@ -342,7 +344,7 @@ TTL 淘汰 : 0
 </div>
 
 <p align="center">
-  <img src="image/privary05.png" alt="桌面版开启与设置隐私功能" width="800" />
+  <img src="image/privary07.png" alt="桌面版开启与设置隐私功能" width="800" />
 </p>
 
 <div align="center">
