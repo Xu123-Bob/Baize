@@ -104,7 +104,7 @@ Pantalla de inicio de la versión de escritorio de Baize--01
 </div>
 
 <p align="center">
-  <img src="image/clipage11.png" alt="Pantalla de inicio de la versión de escritorio de Baize" width="800" />
+  <img src="image/clipage16.jpg" alt="Pantalla de inicio de la versión de escritorio de Baize" width="800" />
 </p>
 
 <div align="center">
@@ -112,15 +112,7 @@ Pantalla de inicio de la versión de escritorio de Baize--02
 </div>
 
 <p align="center">
-  <img src="image/clipage12.png" alt="Pantalla de inicio de la versión de escritorio de Baize" width="800" />
-</p>
-
-<div align="center">
-Interfaz de ejecución de la versión de escritorio de Baize--01
-</div>
-
-<p align="center">
-  <img src="image/clipage14.jpg" alt="Interfaz de ejecución de la versión de escritorio de Baize" width="800" />
+  <img src="image/clipage17.png" alt="Pantalla de inicio de la versión de escritorio de Baize" width="800" />
 </p>
 
 <div align="center">
@@ -138,7 +130,7 @@ Rastreo de trazas de llamadas a funciones--01
 </div>
 
 <p align="center">
-  <img src="image/clipage13.jpg" alt="Rastreo de trazas de llamadas a funciones" width="800" />
+  <img src="image/clipage18.png" alt="Rastreo de trazas de llamadas a funciones" width="800" />
 </p>
 
 <div align="center">
@@ -146,7 +138,7 @@ Rastreo de trazas de llamadas a funciones--02
 </div>
 
 <p align="center">
-  <img src="image/clipage15.jpg" alt="Rastreo de trazas de llamadas a funciones" width="800" />
+  <img src="image/clipage19.png" alt="Rastreo de trazas de llamadas a funciones" width="800" />
 </p>
 
 # Interacción multilingüe (terminal)
@@ -184,18 +176,15 @@ Baize detecta automáticamente el idioma de entrada y cambia:
 ```
 Admite **nombre del idioma / código de idioma / nombre chino / nombre nativo**. Por ejemplo, para cambiar a inglés sirve cualquiera de `English`, `en`, `英语`, `英文`.
 
-# Diseño de seguridad (núcleo)
-Baize activa por defecto los siguientes mecanismos:
-- **Lista blanca de comandos**：solo se permiten comandos comunes como ls, cat, grep, git, python3.
-- **Detección de escape de rutas**：todas las operaciones de archivos se limitan al directorio de trabajo actual y /tmp.
-- **Bloqueo de comandos peligrosos**：bloquea rm -rf /, fork bomb, curl | sh, git push --force, etc.
-- **Protección de archivos sensibles**：prohíbe modificar .env, .ssh/, id_rsa, *.pem, etc.
-- **Interceptación de inyección de scripts**：detecta bypass como python -c "os.system(...)".
-- **Límites de recursos de procesos**：limita CPU, memoria y número de procesos en Linux/macOS.
-- **Redacción de privacidad (bidireccional reversible)**：PII sustituida por marcadores aleatorios en salida y restaurada en entrada; escritura en disco redactada de forma independiente.
-- **Resistencia a inyección de marcadores**：token aleatorio criptográfico de 64 bits + neutralización en entrada + aislamiento de sesión.
-- **Redacción de registros de auditoría**：`hook_audit_log` se redacta antes de escribir + truncado + se rechaza la escritura si falla.
-Si necesitas relajar restricciones en proyectos de confianza, modifica ALLOWED_COMMANDS y FORBIDDEN_PATH_PATTERNS en Baize.py.
+## 桌面端语言切换
+<div align="center">
+Cambio de idioma en la versión de escritorio
+</div>
+
+<p align="center">
+  <img src="image/lang01.png" alt="Cambio de idioma en la versión de escritorio" width="800" />
+</p>
+
 
 <div align="center">
 <pre>
@@ -209,6 +198,19 @@ Si necesitas relajar restricciones en proyectos de confianza, modifica ALLOWED_C
 ╚═════╝ ╚═╝  ╚═╝╚═╝╚══════╝╚══════╝
 </pre>
 </div>
+
+# Diseño de seguridad (núcleo)
+Baize activa por defecto los siguientes mecanismos:
+- **Lista blanca de comandos**：solo se permiten comandos comunes como ls, cat, grep, git, python3.
+- **Detección de escape de rutas**：todas las operaciones de archivos se limitan al directorio de trabajo actual y /tmp.
+- **Bloqueo de comandos peligrosos**：bloquea rm -rf /, fork bomb, curl | sh, git push --force, etc.
+- **Protección de archivos sensibles**：prohíbe modificar .env, .ssh/, id_rsa, *.pem, etc.
+- **Interceptación de inyección de scripts**：detecta bypass como python -c "os.system(...)".
+- **Límites de recursos de procesos**：limita CPU, memoria y número de procesos en Linux/macOS.
+- **Redacción de privacidad (bidireccional reversible)**：PII sustituida por marcadores aleatorios en salida y restaurada en entrada; escritura en disco redactada de forma independiente.
+- **Resistencia a inyección de marcadores**：token aleatorio criptográfico de 64 bits + neutralización en entrada + aislamiento de sesión.
+- **Redacción de registros de auditoría**：`hook_audit_log` se redacta antes de escribir + truncado + se rechaza la escritura si falla.
+Si necesitas relajar restricciones en proyectos de confianza, modifica ALLOWED_COMMANDS y FORBIDDEN_PATH_PATTERNS en Baize.py.
 
 # Redacción de privacidad (núcleo)
 Baize incorpora protección **bidireccional reversible + redacción en disco** que cubre todo el recorrido desde la entrada hasta el disco:
@@ -330,7 +332,7 @@ Activar y configurar las funciones de privacidad en la versión de escritorio --
 </div>
 
 <p align="center">
-  <img src="image/privary04.png" alt="Activar y configurar las funciones de privacidad en la versión de escritorio" width="800" />
+  <img src="image/privary08.png" alt="Activar y configurar las funciones de privacidad en la versión de escritorio" width="800" />
 </p>
 
 <div align="center">
@@ -338,7 +340,7 @@ Activar y configurar las funciones de privacidad en la versión de escritorio --
 </div>
 
 <p align="center">
-  <img src="image/privary07.png" alt="Activar y configurar las funciones de privacidad en la versión de escritorio" width="800" />
+  <img src="image/privary09.png" alt="Activar y configurar las funciones de privacidad en la versión de escritorio" width="800" />
 </p>
 
 <div align="center">

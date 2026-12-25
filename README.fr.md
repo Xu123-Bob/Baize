@@ -103,7 +103,7 @@ Site statique : https://baize-agent-website.pages.dev/
 </div>
 
 <p align="center">
-  <img src="image/clipage11.png" alt="Écran de démarrage de la version bureau de Baize" width="800" />
+  <img src="image/clipage16.jpg" alt="Écran de démarrage de la version bureau de Baize" width="800" />
 </p>
 
 <div align="center">
@@ -111,15 +111,7 @@ Site statique : https://baize-agent-website.pages.dev/
 </div>
 
 <p align="center">
-  <img src="image/clipage12.png" alt="Écran de démarrage de la version bureau de Baize" width="800" />
-</p>
-
-<div align="center">
-Interface d'exécution de la version bureau de Baize--01
-</div>
-
-<p align="center">
-  <img src="image/clipage14.jpg" alt="Interface d'exécution de la version bureau de Baize" width="800" />
+  <img src="image/clipage17.png" alt="Écran de démarrage de la version bureau de Baize" width="800" />
 </p>
 
 <div align="center">
@@ -136,7 +128,7 @@ Suivi des traces d'appel de fonction--01
 </div>
 
 <p align="center">
-  <img src="image/clipage13.jpg" alt="Suivi des traces d'appel de fonction" width="800" />
+  <img src="image/clipage18.png" alt="Suivi des traces d'appel de fonction" width="800" />
 </p>
 
 <div align="center">
@@ -144,7 +136,7 @@ Suivi des traces d'appel de fonction--02
 </div>
 
 <p align="center">
-  <img src="image/clipage15.jpg" alt="Suivi des traces d'appel de fonction" width="800" />
+  <img src="image/clipage19.png" alt="Suivi des traces d'appel de fonction" width="800" />
 </p>
 
 # Interactions multilingues (terminal)
@@ -182,18 +174,15 @@ Baize détecte automatiquement la langue saisie et bascule :
 ```
 Prend en charge **nom de langue / code de langue / nom chinois / nom natif**. Par exemple, pour passer à l’anglais, `English`, `en`, `英语` ou `英文` fonctionnent.
 
-# Conception de sécurité (cœur)
-Baize active par défaut les mécanismes suivants :
-- **Liste blanche de commandes** : seules les commandes courantes comme ls, cat, grep, git, python3 sont autorisées.
-- **Détection d’évasion de chemin** : toutes les opérations de fichiers sont limitées au répertoire de travail courant et à /tmp.
-- **Blocage des commandes dangereuses** : blocage de rm -rf /, fork bomb, curl | sh, git push --force, etc.
-- **Protection des fichiers sensibles** : modification interdite de .env, .ssh/, id_rsa, *.pem, etc.
-- **Interception d’injection de scripts** : détection des contournements comme python -c "os.system(...)".
-- **Limites de ressources de processus** : limitation CPU, mémoire et nombre de processus sous Linux/macOS.
-- **Masquage de confidentialité (réversible bidirectionnel)** : PII remplacées par des placeholders aléatoires en sortie et restaurées en entrée ; masquage indépendant à l’écriture disque.
-- **Résistance à l’injection de placeholders** : jeton aléatoire cryptographique 64 bits + neutralisation côté entrée + isolation de session.
-- **Masquage des journaux d’audit** : `hook_audit_log` masqué avant écriture + troncature + refus d’écriture en cas d’échec.
-Pour assouplir les restrictions dans des projets de confiance, modifiez ALLOWED_COMMANDS et FORBIDDEN_PATH_PATTERNS dans Baize.py.
+## Changement de langue sur la version bureau
+<div align="center">
+Changement de langue sur la version bureau
+</div>
+
+<p align="center">
+  <img src="image/lang01.png" alt="Changement de langue sur la version bureau" width="800" />
+</p>
+
 
 <div align="center">
 <pre>
@@ -207,6 +196,19 @@ Pour assouplir les restrictions dans des projets de confiance, modifiez ALLOWED_
 ╚═════╝ ╚═╝  ╚═╝╚═╝╚══════╝╚══════╝
 </pre>
 </div>
+
+# Conception de sécurité (cœur)
+Baize active par défaut les mécanismes suivants :
+- **Liste blanche de commandes** : seules les commandes courantes comme ls, cat, grep, git, python3 sont autorisées.
+- **Détection d’évasion de chemin** : toutes les opérations de fichiers sont limitées au répertoire de travail courant et à /tmp.
+- **Blocage des commandes dangereuses** : blocage de rm -rf /, fork bomb, curl | sh, git push --force, etc.
+- **Protection des fichiers sensibles** : modification interdite de .env, .ssh/, id_rsa, *.pem, etc.
+- **Interception d’injection de scripts** : détection des contournements comme python -c "os.system(...)".
+- **Limites de ressources de processus** : limitation CPU, mémoire et nombre de processus sous Linux/macOS.
+- **Masquage de confidentialité (réversible bidirectionnel)** : PII remplacées par des placeholders aléatoires en sortie et restaurées en entrée ; masquage indépendant à l’écriture disque.
+- **Résistance à l’injection de placeholders** : jeton aléatoire cryptographique 64 bits + neutralisation côté entrée + isolation de session.
+- **Masquage des journaux d’audit** : `hook_audit_log` masqué avant écriture + troncature + refus d’écriture en cas d’échec.
+Pour assouplir les restrictions dans des projets de confiance, modifiez ALLOWED_COMMANDS et FORBIDDEN_PATH_PATTERNS dans Baize.py.
 
 # Masquage de confidentialité (cœur)
 Baize intègre une protection **réversible bidirectionnelle + masquage sur disque** couvrant tout le trajet de l’entrée au disque :
@@ -328,7 +330,7 @@ Activer et configurer les fonctionnalités de confidentialité sur la version bu
 </div>
 
 <p align="center">
-  <img src="image/privary04.png" alt="Activer et configurer les fonctionnalités de confidentialité sur la version bureau" width="800" />
+  <img src="image/privary08.png" alt="Activer et configurer les fonctionnalités de confidentialité sur la version bureau" width="800" />
 </p>
 
 <div align="center">
@@ -336,7 +338,7 @@ Activer et configurer les fonctionnalités de confidentialité sur la version bu
 </div>
 
 <p align="center">
-  <img src="image/privary07.png" alt="Activer et configurer les fonctionnalités de confidentialité sur la version bureau" width="800" />
+  <img src="image/privary09.png" alt="Activer et configurer les fonctionnalités de confidentialité sur la version bureau" width="800" />
 </p>
 
 <div align="center">

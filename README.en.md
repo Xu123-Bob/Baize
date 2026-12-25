@@ -104,7 +104,7 @@ The startup interface of Baize Desktop version--01
 </div>
 
 <p align="center">
-  <img src="image/clipage11.png" alt="The startup interface of Baize Desktop version" width="800" />
+  <img src="image/clipage16.jpg" alt="The startup interface of Baize Desktop version" width="800" />
 </p>
 
 <div align="center">
@@ -112,15 +112,7 @@ The startup interface of Baize Desktop version--02
 </div>
 
 <p align="center">
-  <img src="image/clipage12.png" alt="The startup interface of Baize Desktop version" width="800" />
-</p>
-
-<div align="center">
-The running interface of the Baize desktop version--01
-</div>
-
-<p align="center">
-  <img src="image/clipage14.jpg" alt="The running interface of the Baize desktop version" width="800" />
+  <img src="image/clipage17.png" alt="The startup interface of Baize Desktop version" width="800" />
 </p>
 
 <div align="center">
@@ -137,7 +129,7 @@ Function Calling Trace Tracking--01
 </div>
 
 <p align="center">
-  <img src="image/clipage13.jpg" alt="Function Calling Trace Tracking" width="800" />
+  <img src="image/clipage18.png" alt="Function Calling Trace Tracking" width="800" />
 </p>
 
 <div align="center">
@@ -145,7 +137,7 @@ Function Calling Trace Tracking--02
 </div>
 
 <p align="center">
-  <img src="image/clipage15.jpg" alt="Function Calling Trace Tracking" width="800" />
+  <img src="image/clipage19.png" alt="Function Calling Trace Tracking" width="800" />
 </p>
 
 # Multilingual Interaction (Terminal)
@@ -183,18 +175,15 @@ Baize automatically detects the input language and switches:
 ```
 Supports **language name / language code / Chinese name / native name**. For example, to switch to English, any of `English`, `en`, `英语`, `英文` works.
 
-# Security Design (Core)
-Baize enables the following security mechanisms by default:
-- **Command whitelist**: Only common commands such as ls, cat, grep, git, python3 are allowed.
-- **Path escape detection**: All file operations are restricted to the current working directory and /tmp.
-- **Dangerous command blocking**: Blocks patterns such as rm -rf /, fork bombs, curl | sh, git push --force.
-- **Sensitive file protection**: Forbids modification of .env, .ssh/, id_rsa, *.pem, etc.
-- **Script injection interception**: Detects bypasses such as python -c "os.system(...)".
-- **Process resource limits**: Limits CPU, memory, and process count on Linux/macOS.
-- **Privacy redaction (bidirectional reversible)**: PII is replaced with random placeholders outbound and restored inbound; disk writes are independently redacted.
-- **Placeholder injection resistance**: 64-bit cryptographic random token + input-side neutralization + session isolation.
-- **Audit log redaction**: `hook_audit_log` is redacted before writing + truncated + write refused on failure.
-If you need to relax restrictions in trusted projects, modify ALLOWED_COMMANDS and FORBIDDEN_PATH_PATTERNS in Baize.py.
+## Desktop Language Switching
+<div align="center">
+Desktop Language Switching
+</div>
+
+<p align="center">
+  <img src="image/lang01.png" alt="Desktop Language Switching" width="800" />
+</p>
+
 
 <div align="center">
 <pre>
@@ -208,6 +197,19 @@ If you need to relax restrictions in trusted projects, modify ALLOWED_COMMANDS a
 ╚═════╝ ╚═╝  ╚═╝╚═╝╚══════╝╚══════╝
 </pre>
 </div>
+
+# Security Design (Core)
+Baize enables the following security mechanisms by default:
+- **Command whitelist**: Only common commands such as ls, cat, grep, git, python3 are allowed.
+- **Path escape detection**: All file operations are restricted to the current working directory and /tmp.
+- **Dangerous command blocking**: Blocks patterns such as rm -rf /, fork bombs, curl | sh, git push --force.
+- **Sensitive file protection**: Forbids modification of .env, .ssh/, id_rsa, *.pem, etc.
+- **Script injection interception**: Detects bypasses such as python -c "os.system(...)".
+- **Process resource limits**: Limits CPU, memory, and process count on Linux/macOS.
+- **Privacy redaction (bidirectional reversible)**: PII is replaced with random placeholders outbound and restored inbound; disk writes are independently redacted.
+- **Placeholder injection resistance**: 64-bit cryptographic random token + input-side neutralization + session isolation.
+- **Audit log redaction**: `hook_audit_log` is redacted before writing + truncated + write refused on failure.
+If you need to relax restrictions in trusted projects, modify ALLOWED_COMMANDS and FORBIDDEN_PATH_PATTERNS in Baize.py.
 
 # Privacy Redaction (Core)
 Baize includes **bidirectional reversible + on-disk redaction** privacy protection covering the full path from input to disk:
@@ -329,7 +331,7 @@ Enable and set the privacy function on the desktop version -- 01
 </div>
 
 <p align="center">
-  <img src="image/privary04.png" alt="Enable and set the privacy function on the desktop version" width="800" />
+  <img src="image/privary08.png" alt="Enable and set the privacy function on the desktop version" width="800" />
 </p>
 
 <div align="center">
@@ -337,7 +339,7 @@ Enable and set the privacy function on the desktop version -- 02
 </div>
 
 <p align="center">
-  <img src="image/privary07.png" alt="Enable and set the privacy function on the desktop version" width="800" />
+  <img src="image/privary09.png" alt="Enable and set the privacy function on the desktop version" width="800" />
 </p>
 
 <div align="center">

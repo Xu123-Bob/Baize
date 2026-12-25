@@ -39,6 +39,7 @@
   <a href="image/抖音.png">
     <img src="https://img.shields.io/badge/抖音-扫码关注-FE2C55?style=flat-square&logo=douyin&logoColor=white" alt="抖音">
   </a>
+</p>
   
 </p>
 
@@ -109,7 +110,7 @@
 </div>
 
 <p align="center">
-  <img src="image/clipage11.png" alt="桌面版 启动界面" width="800" />
+  <img src="image/clipage16.jpg" alt="桌面版 启动界面" width="800" />
 </p>
 
 <div align="center">
@@ -117,15 +118,7 @@
 </div>
 
 <p align="center">
-  <img src="image/clipage12.png" alt="桌面版 启动界面" width="800" />
-</p>
-
-<div align="center">
-白泽 桌面版运行界面--01
-</div>
-
-<p align="center">
-  <img src="image/clipage14.jpg" alt="桌面版 运行界面" width="800" />
+  <img src="image/clipage17.png" alt="桌面版 启动界面" width="800" />
 </p>
 
 <div align="center">
@@ -140,11 +133,11 @@
 
 # Function Calling轨迹追踪
 <div align="center">
-Function Calling轨迹追踪--01
+Agent轨迹追踪--01
 </div>
 
 <p align="center">
-  <img src="image/clipage13.jpg" alt="Function Calling轨迹追踪" width="800" />
+  <img src="image/clipage18.png" alt="Function Calling轨迹追踪" width="800" />
 </p>
 
 <div align="center">
@@ -152,7 +145,7 @@ Agent轨迹追踪--02
 </div>
 
 <p align="center">
-  <img src="image/clipage15.jpg" alt="Function Calling轨迹追踪" width="800" />
+  <img src="image/clipage19.png" alt="Function Calling轨迹追踪" width="800" />
 </p>
 
 
@@ -189,19 +182,14 @@ Agent轨迹追踪--02
 ```
 支持**语言名 / 语言代码 / 中文名 / 原文名**四种写法。例如切换英文时，`English`、`en`、`英语`、`英文` 任意一种都可以。
 
+## 桌面端语言切换
+<div align="center">
+桌面版语言切换
+</div>
 
-# 安全设计（核心）
-白泽默认启用以下安全机制：
-- **命令白名单**：仅允许 ls、cat、grep、git、python3 等常用命令。
-- **路径逃逸检测**：所有文件操作限制在当前工作目录和 /tmp 内。
-- **危险命令拦截**：拦截 rm -rf /、fork bomb、curl | sh、git push --force 等模式。
-- **敏感文件保护**：禁止修改 .env、.ssh/、id_rsa、*.pem 等。
-- **脚本注入拦截**：检测 python -c "os.system(...)" 类绕过。
-- **进程资源限制**：Linux/macOS 下限制 CPU、内存、进程数。
-- **隐私脱敏（双向可逆）**：出站时 PII 替换为随机占位符，入站时还原；落盘时独立脱敏。
-- **占位符抗注入**：64 位密码学随机 token + 输入侧中和 + 会话隔离。
-- **审计日志脱敏**：`hook_audit_log` 写盘前脱敏 + 截断 + 失败拒写。
-如果你需要在受信任的项目中放宽限制，可修改 Baize.py 中的 ALLOWED_COMMANDS 和 FORBIDDEN_PATH_PATTERNS。
+<p align="center">
+  <img src="image/lang01.png" alt="桌面版语言切换" width="800" />
+</p>
 
 
 <div align="center">
@@ -216,6 +204,20 @@ Agent轨迹追踪--02
 ╚═════╝ ╚═╝  ╚═╝╚═╝╚══════╝╚══════╝
 </pre>
 </div>
+
+# 安全设计（核心）
+白泽默认启用以下安全机制：
+- **命令白名单**：仅允许 ls、cat、grep、git、python3 等常用命令。
+- **路径逃逸检测**：所有文件操作限制在当前工作目录和 /tmp 内。
+- **危险命令拦截**：拦截 rm -rf /、fork bomb、curl | sh、git push --force 等模式。
+- **敏感文件保护**：禁止修改 .env、.ssh/、id_rsa、*.pem 等。
+- **脚本注入拦截**：检测 python -c "os.system(...)" 类绕过。
+- **进程资源限制**：Linux/macOS 下限制 CPU、内存、进程数。
+- **隐私脱敏（双向可逆）**：出站时 PII 替换为随机占位符，入站时还原；落盘时独立脱敏。
+- **占位符抗注入**：64 位密码学随机 token + 输入侧中和 + 会话隔离。
+- **审计日志脱敏**：`hook_audit_log` 写盘前脱敏 + 截断 + 失败拒写。
+如果你需要在受信任的项目中放宽限制，可修改 Baize.py 中的 ALLOWED_COMMANDS 和 FORBIDDEN_PATH_PATTERNS。
+
 
 # 隐私脱敏（核心）
 白泽内置**双向可逆 + 落盘脱敏**的隐私保护机制，覆盖从输入到磁盘的完整链路：
@@ -336,7 +338,7 @@ TTL 淘汰 : 0
 </div>
 
 <p align="center">
-  <img src="image/privary04.png" alt="桌面版开启与设置隐私功能" width="800" />
+  <img src="image/privary08.png" alt="桌面版开启与设置隐私功能" width="800" />
 </p>
 
 <div align="center">
@@ -344,7 +346,7 @@ TTL 淘汰 : 0
 </div>
 
 <p align="center">
-  <img src="image/privary07.png" alt="桌面版开启与设置隐私功能" width="800" />
+  <img src="image/privary09.png" alt="桌面版开启与设置隐私功能" width="800" />
 </p>
 
 <div align="center">

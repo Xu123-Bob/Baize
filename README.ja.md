@@ -104,7 +104,7 @@
 </div>
 
 <p align="center">
-  <img src="image/clipage11.png" alt="白澤 デスクトップ版起動画面" width="800" />
+  <img src="image/clipage16.jpg" alt="白澤 デスクトップ版起動画面" width="800" />
 </p>
 
 <div align="center">
@@ -112,15 +112,7 @@
 </div>
 
 <p align="center">
-  <img src="image/clipage12.png" alt="白澤 デスクトップ版起動画面" width="800" />
-</p>
-
-<div align="center">
-白澤 デスクトップ版の実行画面--01
-</div>
-
-<p align="center">
-  <img src="image/clipage14.jpg" alt="白澤 デスクトップ版の実行画面" width="800" />
+  <img src="image/clipage17.png" alt="白澤 デスクトップ版起動画面" width="800" />
 </p>
 
 <div align="center">
@@ -137,7 +129,7 @@ Function Callingの軌跡追跡--01
 </div>
 
 <p align="center">
-  <img src="image/clipage13.jpg" alt="Function Callingの軌跡追跡" width="800" />
+  <img src="image/clipage18.png" alt="Function Callingの軌跡追跡" width="800" />
 </p>
 
 <div align="center">
@@ -145,7 +137,7 @@ Function Callingの軌跡追跡--02
 </div>
 
 <p align="center">
-  <img src="image/clipage15.jpg" alt="Function Callingの軌跡追跡" width="800" />
+  <img src="image/clipage19.png" alt="Function Callingの軌跡追跡" width="800" />
 </p>
 
 # 多言語インタラクション（ターミナル）
@@ -183,18 +175,15 @@ Function Callingの軌跡追跡--02
 ```
 **言語名 / 言語コード / 中国語名 / 原語名**の 4 通りをサポート。英語へ切替える場合、`English`、`en`、`英语`、`英文` のいずれでも可能です。
 
-# セキュリティ設計（核心）
-白澤はデフォルトで以下のセキュリティ機構を有効にします：
-- **コマンドホワイトリスト**：ls、cat、grep、git、python3 など一般的なコマンドのみ許可。
-- **パス脱出検出**：すべてのファイル操作を現在の作業ディレクトリと /tmp 内に制限。
-- **危険コマンド遮断**：rm -rf /、fork bomb、curl | sh、git push --force などを遮断。
-- **機密ファイル保護**：.env、.ssh/、id_rsa、*.pem などの変更を禁止。
-- **スクリプトインジェクション遮断**：python -c "os.system(...)" のようなバイパスを検出。
-- **プロセス資源制限**：Linux/macOS で CPU、メモリ、プロセス数を制限。
-- **プライバシーマスキング（双方向可逆）**：送信時に PII をランダムプレースホルダーへ置換し、受信時に復元。ディスク書き込み時は独立してマスキング。
-- **プレースホルダー注入耐性**：64 ビット暗号学的ランダムトークン + 入力側中和 + セッション分離。
-- **監査ログマスキング**：`hook_audit_log` は書き込み前にマスキング + 切り詰め + 失敗時は書き込み拒否。
-信頼済みプロジェクトで制限を緩和する場合、Baize.py の ALLOWED_COMMANDS と FORBIDDEN_PATH_PATTERNS を変更してください。
+## デスクトップ版の言語切替
+<div align="center">
+デスクトップ版の言語切替
+</div>
+
+<p align="center">
+  <img src="image/lang01.png" alt="デスクトップ版の言語切替" width="800" />
+</p>
+
 
 <div align="center">
 <pre>
@@ -208,6 +197,19 @@ Function Callingの軌跡追跡--02
 ╚═════╝ ╚═╝  ╚═╝╚═╝╚══════╝╚══════╝
 </pre>
 </div>
+
+# セキュリティ設計（核心）
+白澤はデフォルトで以下のセキュリティ機構を有効にします：
+- **コマンドホワイトリスト**：ls、cat、grep、git、python3 など一般的なコマンドのみ許可。
+- **パス脱出検出**：すべてのファイル操作を現在の作業ディレクトリと /tmp 内に制限。
+- **危険コマンド遮断**：rm -rf /、fork bomb、curl | sh、git push --force などを遮断。
+- **機密ファイル保護**：.env、.ssh/、id_rsa、*.pem などの変更を禁止。
+- **スクリプトインジェクション遮断**：python -c "os.system(...)" のようなバイパスを検出。
+- **プロセス資源制限**：Linux/macOS で CPU、メモリ、プロセス数を制限。
+- **プライバシーマスキング（双方向可逆）**：送信時に PII をランダムプレースホルダーへ置換し、受信時に復元。ディスク書き込み時は独立してマスキング。
+- **プレースホルダー注入耐性**：64 ビット暗号学的ランダムトークン + 入力側中和 + セッション分離。
+- **監査ログマスキング**：`hook_audit_log` は書き込み前にマスキング + 切り詰め + 失敗時は書き込み拒否。
+信頼済みプロジェクトで制限を緩和する場合、Baize.py の ALLOWED_COMMANDS と FORBIDDEN_PATH_PATTERNS を変更してください。
 
 # プライバシーマスキング（核心）
 白澤は**双方向可逆 + ディスク書き込みマスキング**のプライバシー保護を内蔵し、入力からディスクまでの全経路をカバーします：
@@ -329,7 +331,7 @@ TTL 淘汰 : 0
 </div>
 
 <p align="center">
-  <img src="image/privary04.png" alt="デスクトップ版のプライバシー機能の有効化と設定" width="800" />
+  <img src="image/privary08.png" alt="デスクトップ版のプライバシー機能の有効化と設定" width="800" />
 </p>
 
 <div align="center">
@@ -337,7 +339,7 @@ TTL 淘汰 : 0
 </div>
 
 <p align="center">
-  <img src="image/privary07.png" alt="デスクトップ版のプライバシー機能の有効化と設定" width="800" />
+  <img src="image/privary09.png" alt="デスクトップ版のプライバシー機能の有効化と設定" width="800" />
 </p>
 
 <div align="center">

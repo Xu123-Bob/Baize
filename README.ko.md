@@ -104,7 +104,7 @@
 </div>
 
 <p align="center">
-  <img src="image/clipage11.png" alt="백택 데스크톱 버전 시작 화면" width="800" />
+  <img src="image/clipage16.jpg" alt="백택 데스크톱 버전 시작 화면" width="800" />
 </p>
 
 <div align="center">
@@ -112,15 +112,7 @@
 </div>
 
 <p align="center">
-  <img src="image/clipage12.png" alt="백택 데스크톱 버전 시작 화면" width="800" />
-</p>
-
-<div align="center">
-백저 데스크톱 버전 실행 화면--01
-</div>
-
-<p align="center">
-  <img src="image/clipage14.jpg" alt="백저 데스크톱 버전 실행 화면" width="800" />
+  <img src="image/clipage17.png" alt="백택 데스크톱 버전 시작 화면" width="800" />
 </p>
 
 <div align="center">
@@ -137,7 +129,7 @@ Function Calling 추적--01
 </div>
 
 <p align="center">
-  <img src="image/clipage13.jpg" alt="Function Calling 추적" width="800" />
+  <img src="image/clipage18.png" alt="Function Calling 추적" width="800" />
 </p>
 
 <div align="center">
@@ -145,7 +137,7 @@ Function Calling 추적--02
 </div>
 
 <p align="center">
-  <img src="image/clipage15.jpg" alt="Function Calling 추적" width="800" />
+  <img src="image/clipage19.png" alt="Function Calling 추적" width="800" />
 </p>
 
 # 다국어 상호작용(터미널)
@@ -183,18 +175,15 @@ Baize는 입력 언어를 자동 인식하여 전환합니다:
 ```
 **언어 이름 / 언어 코드 / 중국어 이름 / 원어 이름** 네 가지를 지원합니다. 영어로 전환할 때 `English`, `en`, `英语`, `英文` 중 아무거나 사용 가능합니다.
 
-# 보안 설계(핵심)
-Baize는 기본적으로 다음 보안 메커니즘을 활성화합니다:
-- **명령 화이트리스트**：ls, cat, grep, git, python3 등 일반 명령만 허용.
-- **경로 탈출 탐지**：모든 파일 작업을 현재 작업 디렉터리와 /tmp 내로 제한.
-- **위험 명령 차단**：rm -rf /, fork bomb, curl | sh, git push --force 등 패턴 차단.
-- **민감 파일 보호**：.env, .ssh/, id_rsa, *.pem 등 수정 금지.
-- **스크립트 인젝션 차단**：python -c "os.system(...)" 같은 우회 탐지.
-- **프로세스 자원 제한**：Linux/macOS에서 CPU, 메모리, 프로세스 수 제한.
-- **프라이버시 마스킹(양방향 가역)**：전송 시 PII를 랜덤 플레이스홀더로 대체하고 수신 시 복원. 디스크 기록 시 독립 마스킹.
-- **플레이스홀더 인젝션 저항**：64비트 암호학적 랜덤 토큰 + 입력 측 중화 + 세션 격리.
-- **감사 로그 마스킹**：`hook_audit_log`는 기록 전 마스킹 + 절단 + 실패 시 기록 거부.
-신뢰된 프로젝트에서 제한을 완화하려면 Baize.py의 ALLOWED_COMMANDS와 FORBIDDEN_PATH_PATTERNS를 수정하세요.
+## 데스크톱 언어 전환
+<div align="center">
+桌面版语言切换
+</div>
+
+<p align="center">
+  <img src="image/lang01.png" alt="데스크톱 언어 전환" width="800" />
+</p>
+
 
 <div align="center">
 <pre>
@@ -208,6 +197,19 @@ Baize는 기본적으로 다음 보안 메커니즘을 활성화합니다:
 ╚═════╝ ╚═╝  ╚═╝╚═╝╚══════╝╚══════╝
 </pre>
 </div>
+
+# 보안 설계(핵심)
+Baize는 기본적으로 다음 보안 메커니즘을 활성화합니다:
+- **명령 화이트리스트**：ls, cat, grep, git, python3 등 일반 명령만 허용.
+- **경로 탈출 탐지**：모든 파일 작업을 현재 작업 디렉터리와 /tmp 내로 제한.
+- **위험 명령 차단**：rm -rf /, fork bomb, curl | sh, git push --force 등 패턴 차단.
+- **민감 파일 보호**：.env, .ssh/, id_rsa, *.pem 등 수정 금지.
+- **스크립트 인젝션 차단**：python -c "os.system(...)" 같은 우회 탐지.
+- **프로세스 자원 제한**：Linux/macOS에서 CPU, 메모리, 프로세스 수 제한.
+- **프라이버시 마스킹(양방향 가역)**：전송 시 PII를 랜덤 플레이스홀더로 대체하고 수신 시 복원. 디스크 기록 시 독립 마스킹.
+- **플레이스홀더 인젝션 저항**：64비트 암호학적 랜덤 토큰 + 입력 측 중화 + 세션 격리.
+- **감사 로그 마스킹**：`hook_audit_log`는 기록 전 마스킹 + 절단 + 실패 시 기록 거부.
+신뢰된 프로젝트에서 제한을 완화하려면 Baize.py의 ALLOWED_COMMANDS와 FORBIDDEN_PATH_PATTERNS를 수정하세요.
 
 # 프라이버시 마스킹(핵심)
 Baize는 **양방향 가역 + 디스크 기록 마스킹** 프라이버시 보호를 내장하여 입력부터 디스크까지 전체 경로를 커버합니다:
@@ -329,7 +331,7 @@ TTL 淘汰 : 0
 </div>
 
 <p align="center">
-  <img src="image/privary04.png" alt="데스크톱 버전에서 개인정보 보호 기능 켜기 및 설정" width="800" />
+  <img src="image/privary08.png" alt="데스크톱 버전에서 개인정보 보호 기능 켜기 및 설정" width="800" />
 </p>
 
 <div align="center">
@@ -337,7 +339,7 @@ TTL 淘汰 : 0
 </div>
 
 <p align="center">
-  <img src="image/privary07.png" alt="데스크톱 버전에서 개인정보 보호 기능 켜기 및 설정" width="800" />
+  <img src="image/privary09.png" alt="데스크톱 버전에서 개인정보 보호 기능 켜기 및 설정" width="800" />
 </p>
 
 <div align="center">
